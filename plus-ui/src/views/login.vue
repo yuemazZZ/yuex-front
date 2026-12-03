@@ -71,7 +71,7 @@
     </el-form>
     <!--  底部  -->
     <div class="el-login-footer">
-      <span>Copyright © 2023-2026 安星达(西安)科技有限公司 All Rights Reserved.</span>
+      <span>Copyright © 2023-2026 All Rights Reserved.</span>
     </div>
   </div>
 </template>
