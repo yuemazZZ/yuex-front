@@ -81,9 +81,8 @@ import { UserVO } from '@/api/system/user/types';
 
 const activeTab = ref('userinfo');
 
-// 第三方应用 Tab 开关。当前业务不需要，置 false 隐藏；组件与接口都保留，
-// 需要时改回 true 即可恢复。同时跳过 auths 拉取，避免白跑一次请求。
-const thirdPartyEnabled = false;
+// 第三方应用 Tab 开关（第三方账号绑定 / 解绑，如 GitHub、Gitee、微信等）
+const thirdPartyEnabled = true;
 interface State {
   user: Partial<UserVO>;
   roleGroup: string;

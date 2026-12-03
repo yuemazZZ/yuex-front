@@ -16,7 +16,7 @@
               <el-icon><User /></el-icon>
               个人中心
             </el-dropdown-item>
-            <el-dropdown-item v-if="showAdminBtn" command="admin">
+            <el-dropdown-item command="admin">
               <el-icon><Monitor /></el-icon>
               去后台
             </el-dropdown-item>
@@ -43,9 +43,6 @@ const avatarUrl = computed(() => userStore.avatar || undefined);
 
 /** 显示名称 */
 const displayName = computed(() => userStore.nickName || userStore.username || '用户');
-
-/** 是否显示"去后台"（app_user 不显示） */
-const showAdminBtn = computed(() => userStore.userType !== 'app_user');
 
 /** 管理端地址 */
 const adminUrl = import.meta.env.VITE_APP_ADMIN_URL || '/';

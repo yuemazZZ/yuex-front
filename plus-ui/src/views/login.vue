@@ -111,8 +111,7 @@ const loading = ref(false);
 const captchaEnabled = ref(true);
 
 // 第三方登录开关（微信 / MaxKey / TopIAM / Gitee / GitHub 那排圆形图标）
-// 当前业务不需要，置 false 隐藏。实现与后端接口都保留，需要时改回 true 即可恢复。
-const socialLoginEnabled = false;
+const socialLoginEnabled = true;
 
 // 注册开关
 const register = ref(false);

@@ -55,8 +55,8 @@
               <router-link to="/user/profile">
                 <el-dropdown-item>{{ proxy.$t('navbar.personalCenter') }}</el-dropdown-item>
               </router-link>
-              <!-- 前往用户端（已隐藏：如需恢复，移除 v-if="false"） -->
-              <el-dropdown-item v-if="false" command="goClient">
+              <!-- 前往用户端：跨应用跳转，通过 URL 参数 x_token 传递登录态 -->
+              <el-dropdown-item command="goClient">
                 <span>前往用户端</span>
               </el-dropdown-item>
               <el-dropdown-item v-if="settingsStore.showSettings" command="setLayout">
