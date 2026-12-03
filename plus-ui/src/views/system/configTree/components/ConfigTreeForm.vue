@@ -20,6 +20,9 @@
       <el-form-item label="配置名称" prop="name">
         <el-input v-model="form.name" placeholder="请输入配置名称" maxlength="100" />
       </el-form-item>
+      <el-form-item label="配置键" prop="configKey">
+        <el-input v-model="form.configKey" placeholder="可为空；全局唯一，业务按配置键引用该节点" maxlength="100" clearable />
+      </el-form-item>
       <el-form-item label="配置值" prop="configValue">
         <el-input v-model="form.configValue" placeholder="请输入配置值" maxlength="500" />
       </el-form-item>
@@ -68,6 +71,7 @@ const initForm: ConfigTreeForm = {
   parentId: 0,
   name: undefined,
   configType: undefined,
+  configKey: undefined,
   configValue: undefined,
   orderNum: 0,
   remark: undefined

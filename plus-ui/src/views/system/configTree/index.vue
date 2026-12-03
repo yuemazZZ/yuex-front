@@ -12,6 +12,9 @@
             <el-form-item label="配置名称" prop="name">
               <el-input v-model="queryParams.name" placeholder="请输入配置名称" clearable @keyup.enter="handleQuery" />
             </el-form-item>
+            <el-form-item label="配置键" prop="configKey">
+              <el-input v-model="queryParams.configKey" placeholder="请输入配置键" clearable @keyup.enter="handleQuery" />
+            </el-form-item>
             <el-form-item>
               <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
               <el-button icon="Refresh" @click="resetQuery">重置</el-button>
@@ -47,6 +50,7 @@
         :default-expand-all="isExpandAll"
       >
         <el-table-column prop="name" label="配置名称" width="260"></el-table-column>
+        <el-table-column prop="configKey" align="center" label="配置键" width="180" :show-overflow-tooltip="true"></el-table-column>
         <el-table-column prop="configType" align="center" label="配置类型" width="140">
           <template #default="scope">
             <dict-tag :options="sys_config_tree_type" :value="scope.row.configType" />
@@ -99,6 +103,7 @@ const configTreeFormRef = ref<InstanceType<typeof ConfigTreeForm>>();
 
 const queryParams = ref<Partial<ConfigTreeQuery>>({
   name: undefined,
+  configKey: undefined,
   configType: undefined,
   configValue: undefined
 });
@@ -141,7 +146,7 @@ const handleDelete = async (row: ConfigTreeVO) => {
   proxy?.$modal.msgSuccess('删除成功');
 };
 
-/** 刷新缓存（清空后端 ID→名称 翻译缓存；本页数据是实时查询的，不受缓存影响，故不用重查列表） */
+/** 刷新缓存（清空后端「配置键→名称」翻译缓存；本页数据是实时查询的，不受缓存影响，故不用重查列表） */
 const handleRefreshCache = async () => {
   await refreshConfigTreeCache();
   proxy?.$modal.msgSuccess('刷新成功');

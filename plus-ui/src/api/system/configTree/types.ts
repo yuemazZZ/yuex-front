@@ -3,6 +3,8 @@
  */
 export interface ConfigTreeQuery extends PageQuery {
   name?: string;
+  /** 配置键（模糊查询） */
+  configKey?: string;
   configType?: string;
   configValue?: string;
   parentId?: number | string;
@@ -16,6 +18,8 @@ export interface ConfigTreeVO extends BaseEntity {
   parentId: number | string;
   name: string;
   configType: string;
+  /** 配置键（可为空、全局唯一，业务按配置键引用该节点） */
+  configKey?: string;
   configValue: string;
   orderNum: number;
   /** 由 handleTree 按 parentId 组装，后端返回的扁平列表里没有该字段 */
@@ -37,6 +41,8 @@ export interface ConfigTreeNodeVO {
   label: string;
   /** 同级显示顺序 */
   weight: number;
+  /** 配置键（后端随节点下发，业务选中后按 key 保存；为空时不带该键） */
+  configKey?: string;
   /** 配置值（后端随节点下发，如奖励原因节点上的 10-200；为空时不带该键） */
   configValue?: string;
   children?: ConfigTreeNodeVO[];
@@ -50,6 +56,8 @@ export interface ConfigTreeForm {
   parentId?: number | string;
   name?: string;
   configType?: string;
+  /** 配置键（可为空；全局唯一） */
+  configKey?: string;
   configValue?: string;
   orderNum?: number;
   remark?: string;

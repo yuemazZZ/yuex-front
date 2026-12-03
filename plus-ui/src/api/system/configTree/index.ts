@@ -65,7 +65,7 @@ export function delConfigTree(id: number | string | Array<number | string>) {
   });
 }
 
-// 刷新多级配置缓存（清空后端 ID→名称 翻译缓存）
+// 刷新多级配置缓存（清空后端「配置键→名称」翻译缓存）
 export function refreshConfigTreeCache() {
   return request({
     url: '/system/configTree/refreshCache',
