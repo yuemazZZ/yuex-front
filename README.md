@@ -121,6 +121,8 @@ npm run dev
 > **目标**: 让前端开发者快速找到已有组件、指令、工具函数和 Store，避免重复造轮子。
 
 > **双应用说明**: 本手册主要描述管理端 `plus-ui/`（完整后台）的组件/指令/工具。用户端 `plus-ui-client/` 为精简版，含登录/注册/首页/个人中心，复用同样的技术栈（Vue 3 + Vite + Element Plus + Pinia），但目录更精简（`api/`、`components/`、`router/`、`stores/`、`utils/`、`views/`），两端共享 `Admin-Token` 登录态，跨端口跳转通过 URL 参数 `x_token` 传递 token。
+>
+> **注册开关**: 用户端注册入口由后端系统参数 `sys.account.registerUser` 控制（前端通过 `GET /client/auth/registerEnabled` 查询）。关闭时登录页隐藏「立即注册」、注册页展示未开放提示，注册接口本身也会被后端拒绝；接口不可用（旧版后端）时前端按「开放」兜底，不影响正常注册。
 
 ## 组件清单
 

@@ -8,7 +8,7 @@
         <div class="welcome-content">
           <p class="welcome-eyebrow">{{ todayText }} · 用户端</p>
           <h1>{{ greeting }}，{{ displayName }}</h1>
-          <p class="welcome-desc">欢迎回到 YueX。你的个人资料、账号安全与双端切换都可以在这里完成。</p>
+          <p class="welcome-desc">欢迎回到 YueX。个人资料、账号安全、智能助手都可以在这里找到。</p>
           <div class="welcome-meta">
             <span class="meta-chip">
               <el-icon><User /></el-icon>
@@ -30,6 +30,7 @@
 
       <!-- 快捷操作 -->
       <section class="actions" aria-label="快捷操作">
+        <ActionCard title="智能助手" desc="系统使用问题，随时问我" :icon="ChatDotRound" tone="blue" @click="goChat()" />
         <ActionCard title="个人中心" desc="查看与编辑个人资料" :icon="User" tone="blue" @click="goProfile()" />
         <ActionCard title="账号安全" desc="修改密码，保护账号" :icon="Lock" tone="green" @click="goPwd()" />
         <ActionCard title="退出登录" desc="安全退出当前账号" :icon="SwitchButton" tone="red" @click="handleLogout" />
@@ -64,7 +65,7 @@ import UserHeader from '@/components/UserHeader.vue';
 import ActionCard from '@/components/ActionCard.vue';
 import {useUserStore} from '@/stores/modules/user';
 import {initSSE} from '@/utils/sse';
-import {Lock, Stamp, SwitchButton, User, UserFilled} from '@element-plus/icons-vue';
+import {ChatDotRound, Lock, Stamp, SwitchButton, User, UserFilled} from '@element-plus/icons-vue';
 
 const userStore = useUserStore();
 const router = useRouter();
@@ -93,6 +94,11 @@ const greeting = computed(() => {
   if (hour < 18) return '下午好';
   return '晚上好';
 });
+
+/** 跳转智能助手 */
+const goChat = () => {
+  router.push('/ai/chat');
+};
 
 /** 跳转个人中心 */
 const goProfile = () => {
@@ -250,7 +256,7 @@ onMounted(() => {
 /* ---------- 快捷操作 ---------- */
 .actions {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 16px;
 }
 

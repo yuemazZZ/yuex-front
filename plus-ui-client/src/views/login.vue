@@ -56,7 +56,9 @@
     </el-form>
 
     <template #footer>
-      <p class="auth-switch">还没有账号？<router-link to="/register">立即注册</router-link></p>
+      <p v-if="registerEnabled === true" class="auth-switch">
+        还没有账号？<router-link to="/register">立即注册</router-link>
+      </p>
     </template>
   </AuthShell>
 </template>
@@ -65,6 +67,7 @@
 import AuthShell from '@/components/AuthShell.vue';
 import {getCodeImg} from '@/api/login';
 import {useUserStore} from '@/stores/modules/user';
+import {isRegisterEnabled} from '@/utils/register';
 import type {LoginData} from '@/api/types';
 import {Lock, Picture, User} from '@element-plus/icons-vue';
 
@@ -90,6 +93,8 @@ const loginRules = {
 const codeUrl = ref('');
 const loading = ref(false);
 const captchaEnabled = ref(true);
+/** 是否开放注册（系统参数 sys.account.registerUser） */
+const registerEnabled = ref<boolean | null>(null);
 const loginRef = ref<ElFormInstance>();
 const redirect = ref('/');
 
@@ -138,6 +143,10 @@ const getCode = async () => {
 
 onMounted(() => {
   getCode();
+  // 注册入口跟随系统参数，关闭时隐藏「立即注册」
+  isRegisterEnabled().then((enabled) => {
+    registerEnabled.value = enabled;
+  });
 });
 </script>
 

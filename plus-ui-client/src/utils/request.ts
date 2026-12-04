@@ -61,6 +61,8 @@ service.interceptors.response.use(
     }
     const code = res.data.code || 200;
     const msg = res.data.msg || '系统错误';
+    // 静默请求（如探测系统参数）不弹任何提示，由调用方自行兜底
+    const isSilent = res.config.headers?.isSilent === 'true';
 
     if (code === 401) {
       if (!isRelogin.show) {
@@ -83,22 +85,32 @@ service.interceptors.response.use(
       return Promise.reject('无效的会话，或者会话已过期，请重新登录。');
     } else if (code === 602) {
       // 密码为系统初始密码：强制引导到修改密码页，未改密前后端会拦截其它接口
-      ElMessage.warning(msg);
+      if (!isSilent) {
+        ElMessage.warning(msg);
+      }
       if (router.currentRoute.value.path !== '/force-change-password') {
         router.replace('/force-change-password');
       }
       return Promise.reject(new Error(msg));
     } else if (code === 500) {
-      ElMessage({message: msg, type: 'error'});
+      if (!isSilent) {
+        ElMessage({message: msg, type: 'error'});
+      }
       return Promise.reject(new Error(msg));
     } else if (code !== 200) {
-      ElNotification.error({title: msg});
+      if (!isSilent) {
+        ElNotification.error({title: msg});
+      }
       return Promise.reject('error');
     } else {
       return Promise.resolve(res.data);
     }
   },
   (error: any) => {
+    // 静默请求不弹错误提示，交给调用方兜底
+    if (error?.config?.headers?.isSilent === 'true') {
+      return Promise.reject(error);
+    }
     let {message} = error;
     if (message === 'Network Error') {
       message = '后端接口连接异常';

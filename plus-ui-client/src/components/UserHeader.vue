@@ -7,6 +7,7 @@
 
       <nav class="header-nav" aria-label="主导航">
         <router-link to="/index" class="nav-link" :class="{ active: isActive('/index') }">首页</router-link>
+        <router-link to="/ai/chat" class="nav-link" :class="{ active: isActive('/ai/chat') }">智能助手</router-link>
         <router-link to="/profile" class="nav-link" :class="{ active: isActive('/profile') }">个人中心</router-link>
       </nav>
 

@@ -28,6 +28,12 @@ const routes = [
     meta: {title: '个人中心'}
   },
   {
+    path: '/ai/chat',
+    name: 'AiChat',
+    component: () => import('@/views/ai/chat/index.vue'),
+    meta: {title: '智能助手'}
+  },
+  {
     path: '/force-change-password',
     name: 'ForceChangePassword',
     component: () => import('@/views/force-change-password/index.vue'),
