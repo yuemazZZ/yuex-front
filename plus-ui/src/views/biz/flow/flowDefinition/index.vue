@@ -368,17 +368,33 @@ const handleCopyVersion = async (row: FlowDefinitionVO) => {
   await nodeEditorRef.value?.resolveNodeDisplay(form.value.nodes);
 };
 
+/**
+ * 解析审批人配置中的 ID 列表（兼容历史数据把雪花 ID 写成 JSON number 的情况）
+ *
+ * JSON.parse 对超过 2^53 的整数会按 IEEE754 截断，角色/用户 ID 末位一变就反查不到名称，
+ * 页面只能退回显示原始 ID。这里先把 16 位以上的整数字面量加引号，再解析成字符串数组。
+ */
+const parseApproverConfigIds = (config?: string): string[] => {
+  if (!config) return [];
+  try {
+    const safe = config.replace(/([\[,]\s*)(\d{16,})(?=\s*[,\]])/g, '$1"$2"');
+    const arr = JSON.parse(safe);
+    return Array.isArray(arr) ? arr.map((id) => String(id)) : [];
+  } catch {
+    // 非 JSON 数组：按逗号串兜底
+    return config
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+};
+
 /** 审批人配置是否为空（user/role 存 ID JSON 数组，空数组也视为未配置） */
 const approverConfigEmpty = (node: any) => {
   const config = String(node.approverConfig ?? '').trim();
   if (!config) return true;
   if (node.approverType === 'user' || node.approverType === 'role') {
-    try {
-      const arr = JSON.parse(config);
-      return !Array.isArray(arr) || arr.length === 0;
-    } catch {
-      return true;
-    }
+    return parseApproverConfigIds(config).length === 0;
   }
   return false;
 };
@@ -540,19 +556,13 @@ const resolveApproverNames = async (nodes: FlowNodeRow[]) => {
   const userIds = new Set<string>();
   const roleIds = new Set<string>();
   nodes.forEach((n) => {
-    if (n.approverConfig) {
-      try {
-        const arr = JSON.parse(n.approverConfig);
-        if (Array.isArray(arr)) {
-          arr.forEach((id) => {
-            if (n.approverType === 'user') userIds.add(String(id));
-            else if (n.approverType === 'role') roleIds.add(String(id));
-          });
-        }
-      } catch {
-        // 非 JSON 数组，忽略
-      }
+    if (!n.approverConfig || (n.approverType !== 'user' && n.approverType !== 'role')) {
+      return;
     }
+    parseApproverConfigIds(n.approverConfig).forEach((id) => {
+      if (n.approverType === 'user') userIds.add(id);
+      else roleIds.add(id);
+    });
   });
   let userMap: Map<string, string> = new Map();
   let roleMap: Map<string, string> = new Map();
@@ -569,13 +579,10 @@ const resolveApproverNames = async (nodes: FlowNodeRow[]) => {
       n.approverNames = n.approverConfig || '';
       return;
     }
-    try {
-      const arr = JSON.parse(n.approverConfig);
-      const map = n.approverType === 'user' ? userMap : roleMap;
-      n.approverNames = (arr || []).map((id: any) => map.get(String(id)) || String(id)).join('、');
-    } catch {
-      n.approverNames = n.approverConfig;
-    }
+    const map = n.approverType === 'user' ? userMap : roleMap;
+    n.approverNames = parseApproverConfigIds(n.approverConfig)
+      .map((id) => map.get(id) || id)
+      .join('、');
   });
 };
 

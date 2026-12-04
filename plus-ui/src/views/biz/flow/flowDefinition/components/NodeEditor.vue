@@ -211,11 +211,17 @@ watch(
   { deep: true, immediate: true }
 );
 
-/** 解析审批人配置中的ID列表 */
+/**
+ * 解析审批人配置中的ID列表
+ *
+ * 历史数据 / 手工 SQL 可能把雪花 ID 写成 JSON number，直接 JSON.parse 会按 IEEE754 截断，
+ * 导致回显查不到人；先把 16 位以上的整数字面量加引号再解析。
+ */
 const parseIds = (config: string) => {
   if (!config) return [];
   try {
-    const arr = JSON.parse(config);
+    const safe = config.replace(/([\[,]\s*)(\d{16,})(?=\s*[,\]])/g, '$1"$2"');
+    const arr = JSON.parse(safe);
     return Array.isArray(arr) ? arr.map(String) : [];
   } catch {
     return config
