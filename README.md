@@ -27,6 +27,7 @@
 - [配置参考](#配置参考)
 - [部署运维](#部署运维)
 - [关键设计模式](#关键设计模式)
+- [项目现状与优化建议](#项目现状与优化建议2026-12-04)
 
 ---
 
@@ -35,20 +36,21 @@
 ```
 YueX-front/
 ├── plus-ui/            # 🎨 管理端前端应用（完整后台）
+│   ├── public/demo/    # 演示数据用的图片/附件素材（仅演示环境）
 │   └── src/
 │       ├── api/        # 接口定义（按模块拆分）
-│       ├── components/ # 公共组件（unplugin 自动注册）
+│       ├── components/ # 公共组件（unplugin 自动注册；FlowChain 等）
 │       ├── directive/  # 自定义指令（v-hasPermi 等）
 │       ├── hooks/      # 组合式函数（useDialog 等）
 │       ├── layout/     # 布局组件（侧边栏/导航/标签页）
 │       ├── plugins/    # 全局插件属性（$modal/$tab 等）
-│       ├── router/     # 路由
+│       ├── router/     # 路由（业务菜单由后端动态下发）
 │       ├── stores/     # Pinia 状态管理
 │       ├── types/      # TypeScript 类型定义
 │       ├── utils/      # 工具函数
-│       └── views/      # 页面
+│       └── views/      # 页面（含 views/biz/flow 流程模块）
 │
-└── plus-ui-client/     # 🎨 用户端前端应用（精简版：登录/注册/首页/个人中心）
+└── plus-ui-client/     # 🎨 用户端前端应用（登录/注册/首页/个人中心/强制改密）
     └── src/
         ├── api/        # 接口定义（走 /client/** 前缀）
         ├── components/ # 公共组件
@@ -65,13 +67,14 @@ YueX-front/
 | 层级 | 技术 | 版本 |
 |------|------|------|
 | **框架** | Vue | 3.5 |
-| **语言** | TypeScript | 5.x（严格模式） |
-| **UI 组件库** | Element Plus | 2.x |
-| **构建工具** | Vite | 7.x |
-| **状态管理** | Pinia | 3.x |
-| **路由** | Vue Router | 4.x |
-| **HTTP** | Axios | 1.x |
+| **语言** | TypeScript | 5.9（严格模式） |
+| **UI 组件库** | Element Plus | 2.13 |
+| **构建工具** | Vite | 7.3 |
+| **状态管理** | Pinia | 3.0 |
+| **路由** | Vue Router | 5.0 |
+| **HTTP** | Axios | 1.13 |
 | **CSS** | SCSS | — |
+| **测试** | Vitest | 4.0（已安装，当前无测试文件） |
 | **图标** | SVG Sprite + Element Plus Icons | — |
 
 ---
@@ -90,6 +93,15 @@ cd plus-ui
 npm install
 npm run dev
 # 开发端口: 80（可通过 VITE_APP_PORT 调整）
+```
+
+生产构建（提交前必跑）：
+
+```bash
+cd plus-ui
+npm run build:prod
+# 类型检查（项目暂无 typecheck script，直接调用；存在既有报错，需确认不是本次引入）
+npx vue-tsc --noEmit
 ```
 
 ### 用户端前端启动
@@ -129,7 +141,7 @@ npm run dev
 | `ECharts` | `ECharts/index.vue` | `option`, `height`, `notMerge` | ECharts 图表容器（按需引入，已注册折线/柱状/饼图），自带 keep-alive 与尺寸重算 |
 | `Editor` | `Editor/index.vue` | `modelValue`, `height`, `readOnly`, `type` | Quill 富文本编辑器，支持图片上传 |
 | `FileUpload` | `FileUpload/index.vue` | `modelValue`, `limit`, `fileSize`, `fileType`, `disabled`, `valueUrls` | 通用文件上传 (类型/大小校验、多文件、OSS 删除) |
-| `FlowChain` | `FlowChain/index.vue` | `items` (emit: `node-click`) | 审批链路竖版流转图（节点状态配色对应字典 `biz_flow_task_status`） |
+| `FlowChain` | `FlowChain/index.vue` | `items`, `instanceId` (emit: `node-click`) | 审批链路竖版流转图：折叠态展示审批人/状态/用时；传 `instanceId` 时点击节点打开审批详情（审批意见、时间、用时、任务拓展 text/image/file/json），节点状态配色对应字典 `biz_flow_task_status` |
 | `ImageUpload` | `ImageUpload/index.vue` | `modelValue`, `limit`, `fileSize`, `compressSupport`, `compressTargetSize`, `valueUrls` | 图片上传 + 压缩 + 预览 |
 | `ImagePreview` | `ImagePreview/index.vue` | `src`, `width`, `height`, `fit` | 图片预览 (支持多图分组) |
 | `IconSelect` | `IconSelect/index.vue` | `modelValue`, `width` | SVG 图标选择器 (展示所有 Element Plus 图标) |
@@ -150,6 +162,17 @@ npm run dev
 | **DeptSelect** | `DeptSelect/index.vue` | `modelValue`, `multiple`, `data` | 部门选择弹窗 (树形勾选多选) |
 | `ImportDialog` | `ImportDialog/index.vue` | `title`, `url`, `params`, `templateUrl`, `templateName`, `accept`, `beforeSubmit` | 通用导入弹窗（选文件 → 上传 → 展示导入结果 + 下载模板） |
 | `Signature` | `Signature/index.vue` | `modelValue` (OSS ID), `url`, `height` | 手写签名画板，确认后转 PNG 上传 OSS 并回传 OSS ID |
+
+### 用户端公共组件（plus-ui-client）
+
+> 位置 `plus-ui-client/src/components/`，由 `unplugin-vue-components` 自动注册（页面里也显式 import，便于类型与跳转）。
+
+| 组件 | 文件 | Props (关键) | 用途 |
+|------|------|-------------|------|
+| `BrandLogo` | `BrandLogo.vue` | `light`, `compact` | 品牌标识：渐变字母标 + YueX 用户端字标；深色/渐变底用 `light`，`compact` 只留字母标 |
+| `AuthShell` | `AuthShell.vue` | `title`, `subtitle`（默认插槽 = 表单，`footer` 插槽 = 底部链接） | 登录 / 注册 / 强制改密共用的认证页外壳：左侧品牌介绍区 + 右侧白卡，窄屏自动收起品牌区 |
+| `UserHeader` | `UserHeader.vue` | — | 用户端顶栏：品牌、首页 / 个人中心导航、账号下拉（个人中心 / 去管理端 / 退出） |
+| `ActionCard` | `ActionCard.vue` | `title`, `desc`, `icon`, `tone`（blue / green / amber / red） | 首页快捷入口卡片（浅染图标底 + 标题说明 + 箭头，emit `click`） |
 
 ---
 
@@ -418,7 +441,7 @@ const getList = async () => {
 |------|--------|----------|
 | 我的待办 `flowTodo` | 处理 | 转办 / 驳回 / 同意 |
 | 我的已办 `flowDone` | 详情 | 无动作按钮（只读） |
-| 我的发起 `flowInitiated` | 详情 | 撤销（仅进行中 / 已驳回，**且本人为当前发起人**）+ 关闭 |
+| 我的发起 `flowInitiated` | 详情 | 重新提交（已驳回 / 已撤销且本人为当前发起人）/ 撤销（仅进行中 / 已驳回，**且本人为当前发起人**）/ 关闭 |
 
 > **「同意」时若下一节点配置了「由上一审批人指定」**：动作弹窗多一个必填的审批人下拉，选项由
 > `GET /flow/nextApprovers/{taskId}` 给出（即该节点审批人配置解析出的候选范围，无需指定时接口返回 null），
@@ -467,6 +490,33 @@ registerBusinessView(
 > 'registerBusinessView' before initialization`。该异常使注册表整体求值失败，连带 `FlowTaskDialog.vue`
 > 与三个流程页面模块一并失败 —— **表现为接口一个都不发**，控制台只剩
 > `Invalid vnode type when creating vnode: null` 这种看不出病根的次生告警。
+
+### 审批链路与审批任务拓展（2026-12-04 更新）
+
+链路使用公共组件 `FlowChain`，交互分两层：
+
+1. **折叠态**：节点标题 + 审批方式 + 状态；处理人逐行展示「姓名 + 状态 + 用时」（待办显示「已等待 X」，已办显示「用时 X」）；审批时间、审批意见、附件默认收起，避免长意见把链路撑开；
+2. **点击节点**（`FlowTaskDialog` / 流程实例链路/历史抽屉 / `FlowViewDialog` 传入 `instanceId`）：弹出「审批详情」，展示每个处理人的指派→处理时间、用时、审批意见，以及**审批任务拓展**；
+3. 流程定义页的节点预览不传 `instanceId`，点击仍是原有「节点详情/改名」逻辑，不弹审批详情。
+
+审批任务拓展来自 `GET /flow/taskExt/instance/{instanceId}`，按 `taskId` 匹配到处理人，支持四种 `fieldType`：
+
+| 类型 | 展示 |
+|---|---|
+| `text` | 原文展示，自动换行 |
+| `image` | 缩略图 + 点击大图预览（支持 JSON 数组 / 逗号串 / data URI） |
+| `file` | 文件名链接，点击新窗口打开 |
+| `json` | 格式化 JSON，超长可滚动 |
+
+> 演示数据在后端 `script/demo/`；演示图片/附件素材在 `plus-ui/public/demo/`（`leave-photo.png`、`leave-request.txt`）。审批动作弹窗目前还没有上传附件入口，拓展数据由业务侧写入。
+
+### 流程列表与操作（2026-12-04 更新）
+
+- 待办 / 已办支持按流程标题筛选，我的发起支持标题、状态、时间范围筛选；三个页面均加 `onActivated` 刷新；
+- 首页待办点击带 `?taskId=` 深链，待办页加载后自动打开对应任务；
+- 待办/已办/我的发起详情共用 `FlowTaskDialog`；已驳回/已撤销且本人是当前发起人时可「重新提交」；
+- 流程定义页支持编辑（名称/备注/状态）、启用/停用、导出、复制版本；实例页支持状态/时间筛选、导出、查看链路/历史；
+- 审批人回显走 `optionSelectIgnoreDataScope`（用户/角色），避免只有流程权限的角色打开定义页 403。
 
 ---
 
@@ -523,6 +573,38 @@ npm run build:prod
 1. **Pinia Composition API** — 前端所有 Store 统一使用 Composition API 风格
 2. **插件模式** — 前端通过 `installPlugin` 统一挂载全局属性
 3. **自动导入机制** — Vue API、Element Plus、VueUse 通过 `unplugin` 自动导入，无需手动 import
+
+---
+
+## 项目现状与优化建议（2026-12-04）
+
+### 现状快照
+
+| 项 | 现状 |
+|---|---|
+| 代码规模 | `plus-ui/src` 约 233 个 `.vue/.ts` 文件；`plus-ui-client/src` 26 个文件 |
+| 构建 | `npm run build:prod` 通过（约 3198 modules）；存在单 chunk > 500KB 的既有告警 |
+| 类型检查 | `package.json` 暂无 `typecheck` script；直接跑 `npx vue-tsc --noEmit` 仍有历史报错（流程模块 0 报错） |
+| 测试 | Vitest 已安装，但仓库内无测试文件 |
+| 流程模块 | 管理端流程定义/实例/待办/已办/发起、会签/或签、链路详情、任务拓展四类型已完成；**尚无任何 `flowView.ts` 业务接入** |
+| 用户端 | `plus-ui-client` 只有登录/注册/首页/个人中心/强制改密，无流程审批页面 |
+| 演示数据 | SQL 在后端 `script/demo/`；素材在 `public/demo/` |
+
+### 优化建议（按优先级）
+
+| 优先级 | 项 | 现状 / 风险 | 建议 |
+|---|---|---|---|
+| **P1** | 类型检查缺失 | 构建不跑 `vue-tsc`，类型漂移无法在 CI 发现（如 VO 字段缺失、`any` 泛滥） | 增加 `"typecheck": "vue-tsc --noEmit"` 并纳入 CI；先清理历史错误，再要求新增代码零报错 |
+| **P1** | 测试缺失 | 链路状态合并、或签跳过、权限判断等纯逻辑无回归保护 | 用 Vitest 为 `flowChain.ts`（buildChainItems/formatDuration/状态优先级）、`flowInstance` 历史构建、`useDialog` 等补单测，并加 `test` script |
+| **P1** | 业务接入 | 流程弹窗业务详情恒为占位；`businessViews` 注册表为空 | 接第一个业务时补 `flowView.ts` + 详情组件；同时在动作弹窗加图片/附件/签名上传（写后端 `taskExts`） |
+| **P2** | 包体积 | 单 chunk > 500KB；ECharts/富文本/上传等全量打入主包 | 对 `element-plus`、`echarts`、`@vueup/vue-quill` 做 `manualChunks`/路由懒加载；关注首屏体积 |
+| **P2** | 类型与死代码 | 部分 API 入参仍是 `any`、类型与后端 VO 漂移；有未使用的 API/预留组件 | 按后端 VO 补全 `api/biz/flow/**/types.ts`；删除未使用导出/组件；逐步替换业务页面 `any` |
+| **P2** | 安全配置 | 仓库内 `.env*` 含 RSA/SM2 私钥；dev `VITE_APP_ENCRYPT=false`、prod 为 `true` | 生产密钥不要进公开仓库（走 CI/密钥管理）；定期轮换 RSA/SM2 密钥；Token 存储与 XSS 防护需持续 review |
+| **P2** | 响应式/移动端 | 流程链路卡片 460px、弹窗固定宽度；无移动审批页面 | 补窄屏适配（max-width/横向滚动）；移动审批需后端先提供 `/client/flow/**` |
+| **P3** | 可访问性/主题 | 链路、标签颜色部分硬编码；暗色主题未适配 | 统一改 `var(--el-*)` token；补 `html.dark` 样式与键盘可达性 |
+| **P3** | 文档维护 | 组件/流程文档已更新，但缺自动化检查 | 组件清单变更走 CLAUDE 规则；可在 CI 增加 markdown lint/链接检查 |
+
+> 维护约定：流程交互/链路展示变更必须同步本 README「审批链路与审批任务拓展」与后端 `docs/flow-module-2026-12-04.md`；演示数据只使用后端 `script/demo/` 与 `public/demo/`，不要混入生产资源。
 
 ---
 

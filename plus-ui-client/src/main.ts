@@ -4,6 +4,7 @@ import router from './router';
 import pinia from './stores';
 import 'element-plus/dist/index.css';
 import './assets/styles/index.scss';
+import './assets/styles/theme.scss';
 import './permission';
 
 const app = createApp(App);

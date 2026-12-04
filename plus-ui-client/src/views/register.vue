@@ -1,75 +1,77 @@
 <template>
-  <div class="register">
-    <el-form ref="registerRef" :model="registerForm" :rules="registerRules" class="register-form">
-      <h3 class="title">用户注册</h3>
+  <AuthShell title="创建账号" subtitle="注册 YueX 用户端，开启你的服务">
+    <el-form ref="registerRef" :model="registerForm" :rules="registerRules" class="auth-form" @submit.prevent>
       <el-form-item prop="phonenumber">
         <el-input
           v-model="registerForm.phonenumber"
           type="text"
           size="large"
           auto-complete="off"
-          placeholder="请输入手机号"
+          placeholder="手机号"
           @keyup.enter="handleRegister"
         >
           <template #prefix><el-icon><Iphone /></el-icon></template>
         </el-input>
       </el-form-item>
+
       <el-form-item prop="password">
         <el-input
           v-model="registerForm.password"
           type="password"
           size="large"
+          show-password
           auto-complete="off"
-          placeholder="请输入密码"
+          placeholder="密码（5-20 位）"
           @keyup.enter="handleRegister"
         >
           <template #prefix><el-icon><Lock /></el-icon></template>
         </el-input>
       </el-form-item>
+
       <el-form-item prop="confirmPassword">
         <el-input
           v-model="registerForm.confirmPassword"
           type="password"
           size="large"
+          show-password
           auto-complete="off"
-          placeholder="请确认密码"
+          placeholder="确认密码"
           @keyup.enter="handleRegister"
         >
           <template #prefix><el-icon><Lock /></el-icon></template>
         </el-input>
       </el-form-item>
+
       <el-form-item v-if="captchaEnabled" prop="code">
-        <el-input
-          v-model="registerForm.code"
-          size="large"
-          auto-complete="off"
-          placeholder="请输入验证码"
-          style="width: 63%"
-          @keyup.enter="handleRegister"
-        >
-          <template #prefix><el-icon><Picture /></el-icon></template>
-        </el-input>
-        <div class="register-code">
-          <img :src="codeUrl" class="register-code-img" @click="getCode" alt="验证码" />
+        <div class="captcha-row">
+          <el-input
+            v-model="registerForm.code"
+            size="large"
+            auto-complete="off"
+            placeholder="验证码"
+            @keyup.enter="handleRegister"
+          >
+            <template #prefix><el-icon><Picture /></el-icon></template>
+          </el-input>
+          <button type="button" class="captcha-box" aria-label="刷新验证码" @click="getCode">
+            <img :src="codeUrl" alt="验证码" />
+          </button>
         </div>
       </el-form-item>
-      <el-form-item style="width: 100%">
-        <el-button :loading="loading" size="large" type="primary" style="width: 100%" @click.prevent="handleRegister">
-          <span v-if="!loading">注 册</span>
-          <span v-else>注册中...</span>
-        </el-button>
-        <div style="float: right; margin-top: 12px">
-          <router-link class="link-type" to="/login">已有账号？立即登录</router-link>
-        </div>
-      </el-form-item>
+
+      <el-button class="submit-btn" :loading="loading" size="large" type="primary" @click.prevent="handleRegister">
+        {{ loading ? '注册中…' : '注 册' }}
+      </el-button>
     </el-form>
-    <div class="el-register-footer">
-      <span>Copyright © 2024-2026 YueX All Rights Reserved.</span>
-    </div>
-  </div>
+
+    <template #footer>
+      <p class="auth-switch">已有账号？<router-link to="/login">立即登录</router-link></p>
+    </template>
+  </AuthShell>
 </template>
 
 <script setup lang="ts">
+import AuthShell from '@/components/AuthShell.vue';
 import {getCodeImg, register} from '@/api/login';
 import type {RegisterForm} from '@/api/types';
 import {Iphone, Lock, Picture} from '@element-plus/icons-vue';
@@ -125,7 +127,7 @@ const handleRegister = () => {
     try {
       await register(registerForm.value);
       await ElMessageBox.alert(
-        `<span style="color: #67c23a; font-weight: bold;">注册成功！</span> 手机号：<b>${registerForm.value.phonenumber}</b>`,
+        `<span style="color: var(--brand-600); font-weight: 600;">注册成功！</span> 手机号：<b>${registerForm.value.phonenumber}</b>`,
         '注册成功',
         {dangerouslyUseHTMLString: true, type: 'success', confirmButtonText: '前往登录'}
       );
@@ -144,7 +146,8 @@ const handleRegister = () => {
  */
 const getCode = async () => {
   const res = await getCodeImg();
-  const {data} = res;
+  const data = res?.data;
+  if (!data) return;
   captchaEnabled.value = data.captchaEnabled === undefined ? true : data.captchaEnabled;
   if (captchaEnabled.value) {
     codeUrl.value = 'data:image/gif;base64,' + data.img;
@@ -158,77 +161,74 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
-.register {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100%;
-  min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-}
+.auth-form {
+  :deep(.el-form-item) {
+    margin-bottom: 18px;
+  }
 
-.title {
-  margin: 0 auto 30px auto;
-  text-align: center;
-  color: #333;
-  font-size: 24px;
-  font-weight: 600;
-}
-
-.register-form {
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.95);
-  width: 420px;
-  max-width: 90vw;
-  padding: 40px 30px 20px 30px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
-  backdrop-filter: blur(10px);
-
-  :deep(.el-input) {
-    height: 44px;
-    input {
-      height: 44px;
-    }
+  :deep(.el-form-item:last-of-type) {
+    margin-bottom: 0;
   }
 }
 
-.register-code {
-  width: calc(37% - 10px);
+.captcha-row {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+
+  .el-input {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.captcha-box {
+  flex: none;
+  width: 116px;
   height: 44px;
-  float: right;
-  margin-left: 10px;
-  border-radius: 6px;
+  padding: 0;
   overflow: hidden;
-  border: 1px solid var(--el-border-color-light);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease);
+
+  &:hover {
+    border-color: var(--brand-200);
+  }
 
   img {
-    cursor: pointer;
-    display: block;
     width: 100%;
-    height: 44px;
+    height: 100%;
     object-fit: cover;
   }
 }
 
-.link-type {
-  color: var(--el-color-primary);
-  font-size: 13px;
-  text-decoration: none;
-  &:hover {
-    text-decoration: underline;
-  }
+.submit-btn {
+  width: 100%;
+  margin-top: 6px;
 }
 
-.el-register-footer {
-  height: 40px;
-  line-height: 40px;
-  position: fixed;
-  bottom: 0;
-  width: 100%;
+.auth-switch {
+  margin-top: 24px;
+  color: var(--muted);
+  font-size: var(--text-sm);
   text-align: center;
-  color: rgba(255, 255, 255, 0.75);
-  font-family: Arial, serif;
-  font-size: 12px;
-  letter-spacing: 1px;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    color: var(--brand-600);
+    font-weight: 600;
+    transition: color var(--dur) var(--ease);
+
+    &:hover {
+      color: var(--brand-700);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
 }
 </style>

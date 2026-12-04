@@ -1,104 +1,117 @@
 <template>
   <div class="profile-page">
     <UserHeader />
-    <main class="profile-main">
-      <div class="profile-container">
-        <el-row :gutter="24">
-          <!-- 左侧：个人信息卡片 -->
-          <el-col :span="8" :xs="24">
-            <el-card class="info-card" shadow="never">
-              <div class="avatar-box">
-                <el-upload
-                  action="#"
-                  :show-file-list="false"
-                  :before-upload="beforeAvatarUpload"
-                  :http-request="uploadAvatarRequest"
-                  accept="image/*"
-                >
-                  <div class="avatar-wrap">
-                    <el-avatar :size="100" :src="profile.avatar || defAva">
-                      <el-icon :size="48"><UserFilled /></el-icon>
-                    </el-avatar>
-                    <div class="avatar-mask">
-                      <el-icon><Camera /></el-icon>
-                      <span>更换头像</span>
-                    </div>
-                  </div>
-                </el-upload>
-                <h3 class="nickname">{{ profile.nickName || profile.userName }}</h3>
-                <p class="username">@{{ profile.userName }}</p>
+
+    <main class="page-main">
+      <header class="page-head">
+        <h1>个人中心</h1>
+        <p>管理你的账号资料与安全设置。</p>
+      </header>
+
+      <div class="profile-grid">
+        <!-- 左侧：账号概览 -->
+        <aside class="profile-card">
+          <div class="cover" aria-hidden="true" />
+          <div class="profile-body">
+            <el-upload
+              class="avatar-upload"
+              action="#"
+              :show-file-list="false"
+              :before-upload="beforeAvatarUpload"
+              :http-request="uploadAvatarRequest"
+              accept="image/*"
+            >
+              <div class="avatar-wrap">
+                <el-avatar :size="88" :src="profile.avatar || defAva">
+                  <el-icon :size="40"><UserFilled /></el-icon>
+                </el-avatar>
+                <div class="avatar-mask">
+                  <el-icon><Camera /></el-icon>
+                  <span>更换头像</span>
+                </div>
               </div>
-              <el-divider />
-              <ul class="info-list">
-                <li>
-                  <span class="label"><el-icon><Message /></el-icon>邮箱</span>
-                  <span class="value">{{ profile.email || '未填写' }}</span>
-                </li>
-                <li>
-                  <span class="label"><el-icon><Iphone /></el-icon>手机</span>
-                  <span class="value">{{ profile.phonenumber || '未填写' }}</span>
-                </li>
-                <li>
-                  <span class="label"><el-icon><User /></el-icon>性别</span>
-                  <span class="value">{{ sexText }}</span>
-                </li>
-                <li>
-                  <span class="label"><el-icon><Stamp /></el-icon>用户类型</span>
-                  <span class="value">{{ userTypeText }}</span>
-                </li>
-                <li>
-                  <span class="label"><el-icon><Clock /></el-icon>最近登录</span>
-                  <span class="value">{{ profile.loginDate || '暂无' }}</span>
-                </li>
-              </ul>
-            </el-card>
-          </el-col>
-          <!-- 右侧：资料编辑 / 修改密码 -->
-          <el-col :span="16" :xs="24">
-            <el-card shadow="never">
-              <el-tabs v-model="activeTab">
-                <el-tab-pane label="基本资料" name="info">
-                  <el-form ref="profileRef" :model="profileForm" :rules="profileRules" label-width="80px" class="form-wrap">
-                    <el-form-item label="用户姓名" prop="nickName">
-                      <el-input v-model="profileForm.nickName" maxlength="30" placeholder="请输入用户姓名" />
-                    </el-form-item>
-                    <el-form-item label="手机号码" prop="phonenumber">
-                      <el-input v-model="profileForm.phonenumber" maxlength="11" placeholder="请输入手机号码" />
-                    </el-form-item>
-                    <el-form-item label="邮箱" prop="email">
-                      <el-input v-model="profileForm.email" maxlength="50" placeholder="请输入邮箱" />
-                    </el-form-item>
-                    <el-form-item label="性别">
-                      <el-radio-group v-model="profileForm.sex">
-                        <el-radio value="0">男</el-radio>
-                        <el-radio value="1">女</el-radio>
-                      </el-radio-group>
-                    </el-form-item>
-                    <el-form-item>
-                      <el-button type="primary" :loading="saving" @click="submitProfile">保存</el-button>
-                    </el-form-item>
-                  </el-form>
-                </el-tab-pane>
-                <el-tab-pane label="修改密码" name="pwd">
-                  <el-form ref="pwdRef" :model="pwdForm" :rules="pwdRules" label-width="80px" class="form-wrap">
-                    <el-form-item label="旧密码" prop="oldPassword">
-                      <el-input v-model="pwdForm.oldPassword" type="password" show-password placeholder="请输入旧密码" />
-                    </el-form-item>
-                    <el-form-item label="新密码" prop="newPassword">
-                      <el-input v-model="pwdForm.newPassword" type="password" show-password placeholder="请输入新密码" />
-                    </el-form-item>
-                    <el-form-item label="确认密码" prop="confirmPassword">
-                      <el-input v-model="pwdForm.confirmPassword" type="password" show-password placeholder="请再次输入新密码" />
-                    </el-form-item>
-                    <el-form-item>
-                      <el-button type="primary" :loading="savingPwd" @click="submitPwd">保存</el-button>
-                    </el-form-item>
-                  </el-form>
-                </el-tab-pane>
-              </el-tabs>
-            </el-card>
-          </el-col>
-        </el-row>
+            </el-upload>
+
+            <h2 class="nickname">{{ profile.nickName || profile.userName }}</h2>
+            <p class="username">@{{ profile.userName }}</p>
+            <el-tag class="type-tag" type="primary" effect="plain">{{ userTypeText }}</el-tag>
+
+            <ul class="info-list">
+              <li>
+                <span class="label"><el-icon><Message /></el-icon>邮箱</span>
+                <span class="value">{{ profile.email || '未填写' }}</span>
+              </li>
+              <li>
+                <span class="label"><el-icon><Iphone /></el-icon>手机</span>
+                <span class="value">{{ profile.phonenumber || '未填写' }}</span>
+              </li>
+              <li>
+                <span class="label"><el-icon><User /></el-icon>性别</span>
+                <span class="value">{{ sexText }}</span>
+              </li>
+              <li>
+                <span class="label"><el-icon><Stamp /></el-icon>用户类型</span>
+                <span class="value">{{ userTypeText }}</span>
+              </li>
+              <li>
+                <span class="label"><el-icon><Clock /></el-icon>最近登录</span>
+                <span class="value">{{ profile.loginDate || '暂无' }}</span>
+              </li>
+            </ul>
+          </div>
+        </aside>
+
+        <!-- 右侧：资料编辑 / 修改密码 -->
+        <section class="profile-panel">
+          <el-tabs v-model="activeTab">
+            <el-tab-pane label="基本资料" name="info">
+              <el-form
+                ref="profileRef"
+                :model="profileForm"
+                :rules="profileRules"
+                label-width="92px"
+                class="profile-form"
+              >
+                <el-form-item label="用户姓名" prop="nickName">
+                  <el-input v-model="profileForm.nickName" maxlength="30" placeholder="请输入用户姓名" />
+                </el-form-item>
+                <el-form-item label="手机号码" prop="phonenumber">
+                  <el-input v-model="profileForm.phonenumber" maxlength="11" placeholder="请输入手机号码" />
+                </el-form-item>
+                <el-form-item label="邮箱" prop="email">
+                  <el-input v-model="profileForm.email" maxlength="50" placeholder="请输入邮箱" />
+                </el-form-item>
+                <el-form-item label="性别">
+                  <el-radio-group v-model="profileForm.sex">
+                    <el-radio value="0">男</el-radio>
+                    <el-radio value="1">女</el-radio>
+                  </el-radio-group>
+                </el-form-item>
+                <el-form-item>
+                  <el-button type="primary" :loading="saving" @click="submitProfile">保存修改</el-button>
+                </el-form-item>
+              </el-form>
+            </el-tab-pane>
+
+            <el-tab-pane label="修改密码" name="pwd">
+              <el-form ref="pwdRef" :model="pwdForm" :rules="pwdRules" label-width="92px" class="profile-form">
+                <el-form-item label="旧密码" prop="oldPassword">
+                  <el-input v-model="pwdForm.oldPassword" type="password" show-password placeholder="请输入旧密码" />
+                </el-form-item>
+                <el-form-item label="新密码" prop="newPassword">
+                  <el-input v-model="pwdForm.newPassword" type="password" show-password placeholder="请输入新密码" />
+                  <p class="form-hint">8~20 位，需包含大小写字母、数字和特殊字符（@$!%*?&）</p>
+                </el-form-item>
+                <el-form-item label="确认密码" prop="confirmPassword">
+                  <el-input v-model="pwdForm.confirmPassword" type="password" show-password placeholder="请再次输入新密码" />
+                </el-form-item>
+                <el-form-item>
+                  <el-button type="primary" :loading="savingPwd" @click="submitPwd">保存修改</el-button>
+                </el-form-item>
+              </el-form>
+            </el-tab-pane>
+          </el-tabs>
+        </section>
       </div>
     </main>
   </div>
@@ -114,9 +127,10 @@ import type {FormInstance, FormRules} from 'element-plus';
 import defAva from '@/assets/images/profile.jpg';
 
 const userStore = useUserStore();
+const route = useRoute();
 
-/** 当前激活的 Tab */
-const activeTab = ref('info');
+/** 当前激活的 Tab：支持从首页「修改密码」直接切过来（?tab=pwd） */
+const activeTab = ref(route.query.tab === 'pwd' ? 'pwd' : 'info');
 
 /** 个人资料数据 */
 const profile = ref<ProfileUserVO>({
@@ -277,6 +291,13 @@ const uploadAvatarRequest = async (options: {file: File}) => {
   ElMessage.success('头像更新成功');
 };
 
+watch(
+  () => route.query.tab,
+  (tab) => {
+    activeTab.value = tab === 'pwd' ? 'pwd' : 'info';
+  }
+);
+
 onMounted(() => {
   getUser();
 });
@@ -284,111 +305,226 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 .profile-page {
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
-  background: #f5f7fa;
-  display: flex;
-  flex-direction: column;
+  background: var(--bg);
 }
 
-.profile-main {
+.page-main {
   flex: 1;
-  padding: 32px 24px;
-}
-
-.profile-container {
-  max-width: 1200px;
+  width: 100%;
+  max-width: var(--page-max);
   margin: 0 auto;
+  padding: 40px 24px 64px;
 }
 
-.info-card {
-  :deep(.el-card__body) {
-    padding: 32px 24px;
+.page-head {
+  margin-bottom: 24px;
+
+  h1 {
+    color: var(--text);
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  p {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 14px;
   }
 }
 
-.avatar-box {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+.profile-grid {
+  display: grid;
+  grid-template-columns: 356px minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+
+/* ---------- 左侧概览卡 ---------- */
+.profile-card {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.cover {
+  position: relative;
+  height: 96px;
+  background:
+    radial-gradient(240px 140px at 82% -20%, rgba(34, 211, 238, 0.45), transparent 70%),
+    linear-gradient(120deg, #1d4ed8 0%, #2563eb 55%, #3b82f6 100%);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+    background-size: 26px 26px;
+    mask-image: radial-gradient(circle at 20% 30%, #000 10%, transparent 78%);
+    -webkit-mask-image: radial-gradient(circle at 20% 30%, #000 10%, transparent 78%);
+  }
+}
+
+.profile-body {
+  padding: 0 24px 24px;
   text-align: center;
+}
 
-  .avatar-wrap {
-    position: relative;
-    cursor: pointer;
+.avatar-upload {
+  display: inline-block;
+  margin-top: -46px;
+}
+
+.avatar-wrap {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 4px var(--surface),
+    0 16px 32px -18px rgba(15, 23, 42, 0.45);
+  cursor: pointer;
+
+  :deep(.el-avatar) {
+    box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.06);
+  }
+
+  .avatar-mask {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
     border-radius: 50%;
-
-    .avatar-mask {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      color: #fff;
-      font-size: 13px;
-      background: rgba(0, 0, 0, 0.45);
-      opacity: 0;
-      transition: opacity 0.2s;
-    }
-
-    &:hover .avatar-mask {
-      opacity: 1;
-    }
+    background: rgba(15, 23, 42, 0.52);
+    color: #ffffff;
+    font-size: 11px;
+    opacity: 0;
+    transition: opacity var(--dur) var(--ease);
   }
 
-  .nickname {
-    margin: 16px 0 4px;
-    font-size: 20px;
-    color: #303133;
+  &:hover .avatar-mask {
+    opacity: 1;
   }
+}
 
-  .username {
-    margin: 0;
-    font-size: 13px;
-    color: #909399;
-  }
+.nickname {
+  margin-top: 14px;
+  color: var(--text);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.username {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.type-tag {
+  margin-top: 12px;
+  border-radius: var(--radius-pill);
 }
 
 .info-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
+  margin-top: 22px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+  text-align: left;
 
   li {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 14px;
     padding: 12px 0;
-    font-size: 14px;
+    border-bottom: 1px solid var(--line);
 
-    .label {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      color: #909399;
+    &:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
     }
+  }
 
-    .value {
-      color: #303133;
-      max-width: 60%;
-      text-align: right;
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
+  .label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    color: var(--muted);
+    font-size: 13px;
+
+    .el-icon {
+      color: var(--faint);
     }
+  }
+
+  .value {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--text-2);
+    font-size: 13px;
+    text-align: right;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 }
 
-.form-wrap {
-  max-width: 480px;
-  padding-top: 8px;
+/* ---------- 右侧面板 ---------- */
+.profile-panel {
+  padding: 26px 30px 30px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
 }
 
-@media (max-width: 768px) {
-  .info-card {
-    margin-bottom: 24px;
+.profile-form {
+  max-width: 520px;
+
+  :deep(.el-form-item__label) {
+    color: var(--text-2);
+  }
+}
+
+.form-hint {
+  margin-top: 6px;
+  color: var(--faint);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+}
+
+@media (max-width: 960px) {
+  .profile-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .page-main {
+    padding: 24px 16px 40px;
+  }
+
+  .page-head h1 {
+    font-size: 24px;
+  }
+
+  .profile-panel {
+    padding: 20px 18px 24px;
+  }
+
+  .profile-form :deep(.el-form-item__label) {
+    width: 82px !important;
   }
 }
 </style>

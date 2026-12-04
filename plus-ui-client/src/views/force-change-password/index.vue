@@ -1,61 +1,66 @@
 <template>
-  <div class="force-pwd-page">
-    <div class="force-pwd-card">
-      <h3 class="title">修改初始密码</h3>
-      <el-alert
-        class="tip"
-        type="warning"
-        :closable="false"
-        show-icon
-        title="您的密码为系统初始密码，为保障账号安全，请先修改密码后再使用系统。"
-      />
-      <el-form ref="pwdRef" :model="pwdForm" :rules="pwdRules" label-width="80px" class="force-pwd-form">
-        <el-form-item label="旧密码" prop="oldPassword">
-          <el-input
-            v-model="pwdForm.oldPassword"
-            type="password"
-            size="large"
-            show-password
-            placeholder="请输入旧密码（即初始密码）"
-          />
-        </el-form-item>
-        <el-form-item label="新密码" prop="newPassword">
-          <el-input
-            v-model="pwdForm.newPassword"
-            type="password"
-            size="large"
-            show-password
-            maxlength="20"
-            placeholder="请输入新密码"
-          />
-          <div class="pwd-tip">8~20 位，需包含大写字母、小写字母、数字和特殊字符（@$!%*?&）</div>
-        </el-form-item>
-        <el-form-item label="确认密码" prop="confirmPassword">
-          <el-input
-            v-model="pwdForm.confirmPassword"
-            type="password"
-            size="large"
-            show-password
-            maxlength="20"
-            placeholder="请再次输入新密码"
-            @keyup.enter="submit"
-          />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" size="large" style="width: 100%" :loading="submitting" @click="submit">
-            确认修改
-          </el-button>
-        </el-form-item>
-        <div class="logout-tip">
-          <span>暂不修改？</span>
-          <el-button link type="primary" :disabled="submitting" @click="handleLogout">退出登录</el-button>
-        </div>
-      </el-form>
-    </div>
-  </div>
+  <AuthShell title="修改初始密码" subtitle="为了账号安全，请先设置新密码后再使用">
+    <el-alert
+      class="pwd-alert"
+      type="warning"
+      :closable="false"
+      show-icon
+      title="当前密码为系统初始密码，修改成功后即可正常使用。"
+    />
+
+    <el-form ref="pwdRef" :model="pwdForm" :rules="pwdRules" label-position="top" class="pwd-form" @submit.prevent>
+      <el-form-item label="旧密码" prop="oldPassword">
+        <el-input
+          v-model="pwdForm.oldPassword"
+          type="password"
+          size="large"
+          show-password
+          placeholder="请输入初始密码"
+          @keyup.enter="submit"
+        />
+      </el-form-item>
+
+      <el-form-item label="新密码" prop="newPassword">
+        <el-input
+          v-model="pwdForm.newPassword"
+          type="password"
+          size="large"
+          show-password
+          maxlength="20"
+          placeholder="请输入新密码"
+          @keyup.enter="submit"
+        />
+        <p class="pwd-hint">8~20 位，需包含大小写字母、数字和特殊字符（@$!%*?&）</p>
+      </el-form-item>
+
+      <el-form-item label="确认新密码" prop="confirmPassword">
+        <el-input
+          v-model="pwdForm.confirmPassword"
+          type="password"
+          size="large"
+          show-password
+          maxlength="20"
+          placeholder="请再次输入新密码"
+          @keyup.enter="submit"
+        />
+      </el-form-item>
+
+      <el-button class="submit-btn" type="primary" size="large" :loading="submitting" @click="submit">
+        确认修改
+      </el-button>
+    </el-form>
+
+    <template #footer>
+      <p class="auth-switch">
+        暂不修改？
+        <el-button link type="primary" :disabled="submitting" @click="handleLogout">退出登录</el-button>
+      </p>
+    </template>
+  </AuthShell>
 </template>
 
 <script setup lang="ts">
+import AuthShell from '@/components/AuthShell.vue';
 import {updateUserPwd} from '@/api/user';
 import type {ResetPwdForm} from '@/api/types';
 import {useUserStore} from '@/stores/modules/user';
@@ -130,7 +135,7 @@ const submit = () => {
 };
 
 /**
- * 退出登录（不修改密码时兜底出口）
+ * 退出登录（不修改密码时的兜底出口）
  */
 const handleLogout = async () => {
   try {
@@ -145,59 +150,49 @@ const handleLogout = async () => {
 </script>
 
 <style lang="scss" scoped>
-.force-pwd-page {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 100vh;
-  padding: 24px;
-  box-sizing: border-box;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-}
-
-.force-pwd-card {
-  width: 460px;
-  max-width: 100%;
-  padding: 36px 30px 20px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.96);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
-  backdrop-filter: blur(10px);
-}
-
-.title {
-  margin: 0 auto 22px auto;
-  text-align: center;
-  color: #333;
-  font-size: 24px;
-  font-weight: 600;
-  letter-spacing: 0.5px;
-}
-
-.tip {
+.pwd-alert {
   margin-bottom: 22px;
-}
 
-.force-pwd-form {
-  :deep(.el-input__wrapper) {
-    background-color: rgba(255, 255, 255, 0.9);
+  :deep(.el-alert__title) {
+    color: #7c4a03;
+    font-size: var(--text-sm);
   }
 }
 
-.pwd-tip {
-  width: 100%;
-  margin-top: 4px;
-  font-size: 12px;
-  line-height: 1.5;
-  color: #909399;
+.pwd-form {
+  :deep(.el-form-item) {
+    margin-bottom: 18px;
+  }
+
+  :deep(.el-form-item__label) {
+    padding-bottom: 6px;
+    font-size: var(--text-sm);
+  }
 }
 
-.logout-tip {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  font-size: 13px;
-  color: #909399;
+.pwd-hint {
+  margin-top: 6px;
+  color: var(--faint);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+}
+
+.submit-btn {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.auth-switch {
+  margin-top: 22px;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  text-align: center;
+
+  :deep(.el-button) {
+    min-height: 24px;
+    padding: 2px 2px;
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
 }
 </style>

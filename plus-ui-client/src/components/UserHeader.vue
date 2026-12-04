@@ -1,42 +1,54 @@
 <template>
-  <header class="user-header">
-    <div class="header-content">
-      <router-link to="/index" class="logo">YueX</router-link>
-      <el-dropdown trigger="click" @command="handleCommand">
-        <div class="avatar-wrapper">
-          <el-avatar :size="36" :src="avatarUrl">
-            <el-icon><UserFilled /></el-icon>
-          </el-avatar>
-          <span class="nickname">{{ displayName }}</span>
-          <el-icon class="caret"><CaretBottom /></el-icon>
-        </div>
-        <template #dropdown>
-          <el-dropdown-menu>
-            <el-dropdown-item command="profile">
-              <el-icon><User /></el-icon>
-              个人中心
-            </el-dropdown-item>
-            <el-dropdown-item command="admin">
-              <el-icon><Monitor /></el-icon>
-              去后台
-            </el-dropdown-item>
-            <el-dropdown-item divided command="logout">
-              <el-icon><SwitchButton /></el-icon>
-              退出登录
-            </el-dropdown-item>
-          </el-dropdown-menu>
-        </template>
-      </el-dropdown>
+  <header class="app-header">
+    <div class="header-inner">
+      <router-link to="/index" class="brand-link" aria-label="YueX 用户端首页">
+        <BrandLogo />
+      </router-link>
+
+      <nav class="header-nav" aria-label="主导航">
+        <router-link to="/index" class="nav-link" :class="{ active: isActive('/index') }">首页</router-link>
+        <router-link to="/profile" class="nav-link" :class="{ active: isActive('/profile') }">个人中心</router-link>
+      </nav>
+
+      <div class="header-right">
+        <el-dropdown trigger="click" @command="handleCommand">
+          <button type="button" class="user-pill">
+            <el-avatar :size="30" :src="avatarUrl">
+              <el-icon :size="16"><UserFilled /></el-icon>
+            </el-avatar>
+            <span class="user-name">{{ displayName }}</span>
+            <el-icon class="caret" :size="13"><ArrowDown /></el-icon>
+          </button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item command="profile">
+                <el-icon><User /></el-icon>
+                个人中心
+              </el-dropdown-item>
+              <el-dropdown-item v-if="showAdminBtn" command="admin">
+                <el-icon><Monitor /></el-icon>
+                去管理端
+              </el-dropdown-item>
+              <el-dropdown-item divided command="logout">
+                <el-icon><SwitchButton /></el-icon>
+                退出登录
+              </el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+      </div>
     </div>
   </header>
 </template>
 
 <script setup lang="ts">
+import BrandLogo from '@/components/BrandLogo.vue';
 import {useUserStore} from '@/stores/modules/user';
-import {CaretBottom, Monitor, SwitchButton, User, UserFilled} from '@element-plus/icons-vue';
+import {ArrowDown, Monitor, SwitchButton, User, UserFilled} from '@element-plus/icons-vue';
 
 const userStore = useUserStore();
 const router = useRouter();
+const route = useRoute();
 
 /** 头像地址（为空时显示默认图标） */
 const avatarUrl = computed(() => userStore.avatar || undefined);
@@ -44,8 +56,19 @@ const avatarUrl = computed(() => userStore.avatar || undefined);
 /** 显示名称 */
 const displayName = computed(() => userStore.nickName || userStore.username || '用户');
 
+/** 是否显示「去管理端」（app_user 不显示） */
+const showAdminBtn = computed(() => userStore.userType !== 'app_user');
+
 /** 管理端地址 */
 const adminUrl = import.meta.env.VITE_APP_ADMIN_URL || '/';
+
+/** 当前导航是否激活 */
+const isActive = (path: string): boolean => {
+  if (path === '/index') {
+    return route.path === '/index' || route.path === '/';
+  }
+  return route.path === path || route.path.startsWith(`${path}/`);
+};
 
 /**
  * 跳转个人中心
@@ -93,56 +116,122 @@ const handleCommand = (command: string) => {
 </script>
 
 <style lang="scss" scoped>
-.user-header {
-  background: #fff;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+.app-header {
   position: sticky;
   top: 0;
   z-index: 100;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+}
 
-  .header-content {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 24px;
-    height: 60px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+.header-inner {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  max-width: var(--page-max);
+  height: var(--header-h);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.brand-link {
+  flex: none;
+  border-radius: 10px;
+
+  &:focus-visible {
+    outline: 2px solid var(--brand-500);
+    outline-offset: 4px;
+  }
+}
+
+.header-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nav-link {
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  transition:
+    color var(--dur) var(--ease),
+    background-color var(--dur) var(--ease);
+
+  &:hover {
+    color: var(--text);
+    background: var(--surface-2);
   }
 
-  .logo {
-    font-size: 24px;
-    font-weight: 700;
-    color: #409eff;
-    letter-spacing: 1px;
+  &.active {
+    color: var(--brand-700);
+    background: var(--brand-50);
+    font-weight: 600;
+  }
+}
+
+.header-right {
+  margin-left: auto;
+}
+
+.user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px 5px 6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  cursor: pointer;
+  transition:
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+
+  &:hover {
+    background: var(--surface-2);
+    border-color: var(--line);
   }
 
-  .avatar-wrapper {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
-    padding: 4px 8px;
-    border-radius: 6px;
-    transition: background 0.2s;
+  .el-avatar {
+    box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.06);
+  }
+}
 
-    &:hover {
-      background: #f5f7fa;
-    }
+.user-name {
+  max-width: 120px;
+  overflow: hidden;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 
-    .nickname {
-      color: #303133;
-      font-size: 14px;
-      max-width: 140px;
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-    }
+.caret {
+  color: var(--faint);
+}
 
-    .caret {
-      color: #909399;
-      font-size: 12px;
-    }
+@media (max-width: 640px) {
+  .header-inner {
+    gap: 12px;
+    padding: 0 16px;
+  }
+
+  .header-nav {
+    gap: 0;
+  }
+
+  .nav-link {
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+
+  .user-name {
+    display: none;
   }
 }
 </style>
