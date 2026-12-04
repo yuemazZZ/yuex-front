@@ -7,7 +7,7 @@
     <el-divider content-position="left">流程链路</el-divider>
 
     <div v-loading="chainLoading" class="min-h-[120px]">
-      <FlowChain v-if="chainItems.length" :items="chainItems" />
+      <FlowChain v-if="chainItems.length" :items="chainItems" :instance-id="currentRow?.instanceId" />
       <el-empty v-else-if="!chainLoading" :image-size="60" description="暂无审批流程" />
     </div>
 

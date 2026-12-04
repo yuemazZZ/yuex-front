@@ -1,7 +1,7 @@
 <template>
   <el-dialog v-model="visible" :title="title" width="560px" append-to-body>
     <div v-loading="loading" class="min-h-[200px]">
-      <FlowChain v-if="chainItems.length" :items="chainItems" />
+      <FlowChain v-if="chainItems.length" :items="chainItems" :instance-id="flowInstanceId" />
       <el-empty v-else-if="!loading" description="暂无审批流程" />
     </div>
     <template #footer>
@@ -29,6 +29,8 @@ const loading = ref(false);
 
 /** 审批链路节点 */
 const chainItems = ref<FlowChainItem[]>([]);
+/** 当前查看的流程实例ID（用于点击节点加载审批任务拓展） */
+const flowInstanceId = ref<string | number>();
 
 /**
  * 打开流程查看弹窗
@@ -60,6 +62,7 @@ const open = async (options: { businessType: string; businessId: string | number
     if (!instance) {
       return;
     }
+    flowInstanceId.value = instance.instanceId;
     const chainRes = await getFlowChain(instance.instanceId);
     chainItems.value = buildChainItems(chainRes.data || [], biz_flow_task_status.value);
   } finally {

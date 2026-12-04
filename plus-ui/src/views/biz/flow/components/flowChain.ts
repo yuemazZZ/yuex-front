@@ -32,6 +32,8 @@ export interface FlowChainItem {
  * 审批链路中的单个处理人（一条任务 = 一名处理人）
  */
 export interface FlowChainPerson {
+  /** 任务ID（点击查看审批意见/附件时按它匹配 taskExt） */
+  taskId?: string | number;
   /** 处理人昵称 */
   name: string;
   /** 任务状态编码，用于配色 */
@@ -52,6 +54,8 @@ export interface FlowChainPerson {
  * 只声明本文件真正读取的字段，避免与接口类型强耦合。
  */
 export interface ChainTask {
+  /** 任务ID */
+  taskId?: string | number;
   /** 节点ID */
   nodeId: string | number;
   /** 节点名称 */
@@ -162,7 +166,9 @@ const statusPriority = (status: string) => {
 const buildPersons = (tasks: ChainTask[], options?: DictDataOption[]): FlowChainPerson[] => {
   const byName = new Map<string, ChainTask>();
   tasks.forEach((task) => {
-    if (!task.assigneeNickName || task.status === '5' || task.status === '6') return;
+    // 未到达（5）是下游预生成任务，还没有轮到人处理，不展示为处理人；
+    // 已跳过（6）保留展示（或签中被他人抢先处理后，其余候选人置为已跳过），便于看清或签结果
+    if (!task.assigneeNickName || task.status === '5') return;
     const prev = byName.get(task.assigneeNickName);
     // 同一人出现多条（如转办后又被转回）优先保留有处理结果的那条
     if (!prev || (prev.status === '0' && task.status !== '0')) {
@@ -170,6 +176,7 @@ const buildPersons = (tasks: ChainTask[], options?: DictDataOption[]): FlowChain
     }
   });
   return [...byName.values()].map((task) => ({
+    taskId: task.taskId,
     name: task.assigneeNickName as string,
     status: task.status,
     statusText: statusLabel(task.status, options),

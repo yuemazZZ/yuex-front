@@ -90,12 +90,12 @@
 
     <!-- 查看历史抽屉 -->
     <el-drawer v-model="historyVisible" title="流程历史" size="60%">
-      <flow-chain :items="historyItems" />
+      <flow-chain :items="historyItems" :instance-id="historyInstanceId" />
     </el-drawer>
 
     <!-- 查看链路抽屉 -->
     <el-drawer v-model="chainVisible" title="审批链路" size="60%">
-      <flow-chain :items="chainItems" />
+      <flow-chain :items="chainItems" :instance-id="chainInstanceId" />
     </el-drawer>
   </div>
 </template>
@@ -123,6 +123,9 @@ const historyVisible = ref(false);
 const chainVisible = ref(false);
 const chainItems = ref<FlowChainItem[]>([]);
 const historyItems = ref<FlowChainItem[]>([]);
+/** 当前抽屉对应的实例ID（点击节点查看审批意见/附件用） */
+const chainInstanceId = ref<string | number>();
+const historyInstanceId = ref<string | number>();
 
 const queryFormRef = ref<ElFormInstance>();
 /** 发起时间范围（datetimerange 绑数组，watch 同步成 beginTime / endTime 字符串再查询） */
@@ -231,6 +234,7 @@ const buildHistoryItems = async (row: FlowInstanceVO): Promise<FlowChainItem[]> 
     const status = last ? historyActionStatus(last.action) : '5';
     // 历史节点逐条动作展示：操作人 / 动作 / 时间 / 意见（历史表没有指派时间，无法计算审批用时）
     const persons = list.map((h) => ({
+      taskId: h.taskId,
       name: h.operatorNickName || '—',
       status: historyActionStatus(h.action),
       statusText: actionLabel(h.action),
@@ -263,6 +267,7 @@ const historyActionStatus = (action: string) => {
 /** 查看链路按钮操作（统一走 /flow/chain，不再依赖 flow:flowTask:list 权限） */
 const handleChain = async (row: FlowInstanceVO) => {
   chainItems.value = [];
+  chainInstanceId.value = row.instanceId;
   chainVisible.value = true;
   try {
     const res = await getFlowChain(row.instanceId);
@@ -275,6 +280,7 @@ const handleChain = async (row: FlowInstanceVO) => {
 /** 查看历史按钮操作（抽屉展示，箭头流转 + 审批时间/意见） */
 const handleHistory = async (row: FlowInstanceVO) => {
   historyItems.value = [];
+  historyInstanceId.value = row.instanceId;
   historyVisible.value = true;
   try {
     historyItems.value = await buildHistoryItems(row);
