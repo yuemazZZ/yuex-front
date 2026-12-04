@@ -211,20 +211,32 @@ const buildHistoryItems = async (row: FlowInstanceVO): Promise<FlowChainItem[]> 
     if (n.nodeType === '0') {
       return {
         label: n.nodeName || '开始',
-        subLabel: submit ? [submit.operatorNickName, '发起', formatTime(submit.createTime), submit.commentContent].filter(Boolean).join(' · ') : '',
+        subLabel: submit?.operatorNickName ? `发起人：${submit.operatorNickName}` : '',
+        timeText: submit ? `发起于 ${formatTime(submit.createTime)}` : '',
+        commentText: submit?.commentContent || '',
         type: 'start'
       };
     }
     if (n.nodeType === '2') {
       return {
         label: n.nodeName || '结束',
-        subLabel: cancel ? [cancel.operatorNickName, '撤销', formatTime(cancel.createTime), cancel.commentContent].filter(Boolean).join(' · ') : '',
+        subLabel: cancel?.operatorNickName ? `操作人：${cancel.operatorNickName}` : '',
+        timeText: cancel ? `${formatTime(cancel.createTime)} 撤销` : '',
+        commentText: cancel?.commentContent || '',
         type: 'end'
       };
     }
     const list = historyByNode.get(String(n.nodeId)) || [];
     const last = list[list.length - 1];
     const status = last ? historyActionStatus(last.action) : '5';
+    // 历史节点逐条动作展示：操作人 / 动作 / 时间 / 意见（历史表没有指派时间，无法计算审批用时）
+    const persons = list.map((h) => ({
+      name: h.operatorNickName || '—',
+      status: historyActionStatus(h.action),
+      statusText: actionLabel(h.action),
+      timeText: formatTime(h.createTime),
+      comment: h.commentContent
+    }));
     const sub = list
       .map((h) => [h.operatorNickName, actionLabel(h.action), formatTime(h.createTime), h.commentContent].filter(Boolean).join(' · '))
       .join(' / ');
@@ -235,7 +247,8 @@ const buildHistoryItems = async (row: FlowInstanceVO): Promise<FlowChainItem[]> 
       modeText: approveModeText(n.approveMode),
       type: 'approval',
       status,
-      statusText: statusLabel(status, biz_flow_task_status.value)
+      statusText: statusLabel(status, biz_flow_task_status.value),
+      persons
     };
   });
   return showEndNode(row.status) ? items : items.filter((it) => it.type !== 'end');
