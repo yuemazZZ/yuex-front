@@ -7,7 +7,16 @@
 
       <nav class="header-nav" aria-label="主导航">
         <router-link to="/index" class="nav-link" :class="{ active: isActive('/index') }">首页</router-link>
-        <router-link to="/ai/chat" class="nav-link" :class="{ active: isActive('/ai/chat') }">智能助手</router-link>
+        <button
+          type="button"
+          class="nav-link nav-trigger"
+          :class="{ active: assistantStore.visible }"
+          aria-haspopup="dialog"
+          :aria-expanded="assistantStore.visible"
+          @click="assistantStore.toggle()"
+        >
+          智能助手
+        </button>
         <router-link to="/profile" class="nav-link" :class="{ active: isActive('/profile') }">个人中心</router-link>
       </nav>
 
@@ -44,10 +53,12 @@
 
 <script setup lang="ts">
 import BrandLogo from '@/components/BrandLogo.vue';
+import {useAssistantStore} from '@/stores/modules/assistant';
 import {useUserStore} from '@/stores/modules/user';
 import {ArrowDown, Monitor, SwitchButton, User, UserFilled} from '@element-plus/icons-vue';
 
 const userStore = useUserStore();
+const assistantStore = useAssistantStore();
 const router = useRouter();
 const route = useRoute();
 
@@ -175,6 +186,14 @@ const handleCommand = (command: string) => {
   }
 }
 
+/* 「智能助手」是按钮：打开右下角悬浮窗，而不是跳页 */
+.nav-trigger {
+  border: 0;
+  background: transparent;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
 .header-right {
   margin-left: auto;
 }
@@ -218,20 +237,28 @@ const handleCommand = (command: string) => {
 
 @media (max-width: 640px) {
   .header-inner {
-    gap: 12px;
-    padding: 0 16px;
+    gap: 10px;
+    padding: 0 12px;
   }
 
   .header-nav {
-    gap: 0;
+    gap: 2px;
   }
 
   .nav-link {
-    padding: 7px 10px;
-    font-size: 13px;
+    padding: 6px 8px;
+    font-size: 12px;
+    white-space: nowrap;
   }
 
   .user-name {
+    display: none;
+  }
+}
+
+/* 窄屏只留品牌字母标，给导航让出横向空间 */
+@media (max-width: 480px) {
+  .brand-link :deep(.brand-text) {
     display: none;
   }
 }

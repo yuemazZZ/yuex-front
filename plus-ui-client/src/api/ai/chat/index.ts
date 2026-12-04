@@ -11,7 +11,11 @@ import type { AiChatForm, AiChatVO, AiConversationQuery, AiConversationVO, AiMes
 export function getAiStatus(): AxiosPromise<AiStatusVO> {
   return request({
     url: '/client/ai/status',
-    method: 'get'
+    method: 'get',
+    headers: {
+      // 悬浮窗首次打开时静默探测，接口异常时由弹窗内提示 + 重试，不弹全局错误
+      isSilent: true
+    }
   });
 }
 
@@ -25,7 +29,11 @@ export function listMyConversations(query?: AiConversationQuery): AxiosPromise<A
   return request({
     url: '/client/ai/conversation/list',
     method: 'get',
-    params: query
+    params: query,
+    headers: {
+      // 历史会话属于悬浮窗辅助信息，加载失败不弹全局错误
+      isSilent: true
+    }
   });
 }
 

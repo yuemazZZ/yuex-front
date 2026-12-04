@@ -7,7 +7,7 @@
 ## 项目概述
 
 - **前端**: Vue 3 + TypeScript + Element Plus + Vite + Pinia
-- **双应用**: 管理端 `plus-ui/`（完整后台）、用户端 `plus-ui-client/`（精简版：登录/注册/首页/个人中心/强制改密，无流程审批）
+- **双应用**: 管理端 `plus-ui/`（完整后台）、用户端 `plus-ui-client/`（精简版：登录/注册/首页/个人中心/强制改密 + 右下角悬浮智能助手，无流程审批）
 - **许可证**: MIT
 - **后端**: 见姊妹仓库 **YueX-api**
 
@@ -21,7 +21,7 @@ plus-ui/             # 🎨 管理端前端应用
   src/router/        # 静态路由；业务路由由后端动态菜单下发
   src/utils/         # 请求/SSE/加密/工具
   public/demo/       # 演示数据用的图片/附件素材（仅演示环境）
-plus-ui-client/      # 🎨 用户端前端应用（登录/注册/首页/个人中心/强制改密）
+plus-ui-client/      # 🎨 用户端前端应用（登录/注册/首页/个人中心/强制改密 + 悬浮智能助手）
 ```
 
 ---
@@ -60,7 +60,7 @@ plus-ui-client/      # 🎨 用户端前端应用（登录/注册/首页/个人�
 
 ### 4. 双应用与 Token 共享
 
-- **双应用**: `plus-ui/` 为管理端（完整后台），`plus-ui-client/` 为用户端（精简版：登录/注册/首页/个人中心/强制改密）
+- **双应用**: `plus-ui/` 为管理端（完整后台），`plus-ui-client/` 为用户端（精简版：登录/注册/首页/个人中心/强制改密 + 右下角悬浮智能助手）
 - **Token 共享**: 两端统一使用 `Admin-Token` 存储 key，同一浏览器登录态共享；跨端口跳转通过 URL 参数 `x_token` 传递
 - **用户端 API**: 用户端接口走 `/client/**` 前缀，调用用户端专属 Controller
 
@@ -89,7 +89,7 @@ plus-ui-client/      # 🎨 用户端前端应用（登录/注册/首页/个人�
 - **组合式 API**: 统一使用 `<script setup lang="ts">`
 - **状态管理**: Pinia（`stores/`），Composition API 风格
 - **类型**: TypeScript 严格模式，类型定义在 `types/` 目录
-- **双应用**: `plus-ui/` 为管理端（完整后台），`plus-ui-client/` 为用户端（精简版：登录/注册/首页/个人中心/强制改密）
+- **双应用**: `plus-ui/` 为管理端（完整后台），`plus-ui-client/` 为用户端（精简版：登录/注册/首页/个人中心/强制改密 + 右下角悬浮智能助手）
 - **Token 共享**: 两端统一使用 `Admin-Token` 存储 key，同一浏览器登录态共享；跨端口跳转通过 URL 参数 `x_token` 传递
 - **用户端 API**: 用户端接口走 `/client/**` 前缀，调用用户端专属 Controller
 

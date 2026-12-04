@@ -8,12 +8,14 @@ const routes = [
   {
     path: '/login',
     name: 'Login',
-    component: () => import('@/views/login.vue')
+    component: () => import('@/views/login.vue'),
+    meta: {title: '登录', assistant: false}
   },
   {
     path: '/register',
     name: 'Register',
-    component: () => import('@/views/register.vue')
+    component: () => import('@/views/register.vue'),
+    meta: {title: '注册', assistant: false}
   },
   {
     path: '/index',
@@ -27,17 +29,16 @@ const routes = [
     component: () => import('@/views/profile/index.vue'),
     meta: {title: '个人中心'}
   },
+  // 智能助手已改为右下角悬浮窗，旧地址保留重定向，避免收藏 / 外链失效
   {
     path: '/ai/chat',
-    name: 'AiChat',
-    component: () => import('@/views/ai/chat/index.vue'),
-    meta: {title: '智能助手'}
+    redirect: '/index'
   },
   {
     path: '/force-change-password',
     name: 'ForceChangePassword',
     component: () => import('@/views/force-change-password/index.vue'),
-    meta: {title: '修改初始密码'}
+    meta: {title: '修改初始密码', assistant: false}
   },
   {
     path: '/',

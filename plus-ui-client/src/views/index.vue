@@ -63,11 +63,13 @@
 <script setup lang="ts">
 import UserHeader from '@/components/UserHeader.vue';
 import ActionCard from '@/components/ActionCard.vue';
+import {useAssistantStore} from '@/stores/modules/assistant';
 import {useUserStore} from '@/stores/modules/user';
 import {initSSE} from '@/utils/sse';
 import {ChatDotRound, Lock, Stamp, SwitchButton, User, UserFilled} from '@element-plus/icons-vue';
 
 const userStore = useUserStore();
+const assistantStore = useAssistantStore();
 const router = useRouter();
 
 /** 头像（为空时显示默认图标） */
@@ -95,9 +97,9 @@ const greeting = computed(() => {
   return '晚上好';
 });
 
-/** 跳转智能助手 */
+/** 打开右下角悬浮智能助手（不跳页） */
 const goChat = () => {
-  router.push('/ai/chat');
+  assistantStore.open();
 };
 
 /** 跳转个人中心 */

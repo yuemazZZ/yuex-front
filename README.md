@@ -3,7 +3,7 @@
 基于 [RuoYi-Vue-Plus](https://gitee.com/dromara/RuoYi-Vue-Plus) 改造的全栈企业级后台管理系统的**前端**应用，采用前后端分离架构。
 
 - **前端**: Vue 3 + TypeScript + Element Plus + Vite + Pinia
-- **双应用**: 管理端 `plus-ui/`（完整后台）、用户端 `plus-ui-client/`（精简版，仅登录/注册/首页）
+- **双应用**: 管理端 `plus-ui/`（完整后台）、用户端 `plus-ui-client/`（精简版：登录/注册/首页/个人中心，右下角常驻悬浮智能助手）
 - **许可证**: MIT
 - **后端**: 见姊妹仓库 **YueX-api**
 
@@ -50,7 +50,7 @@ YueX-front/
 │       ├── utils/      # 工具函数
 │       └── views/      # 页面（含 views/biz/flow 流程模块）
 │
-└── plus-ui-client/     # 🎨 用户端前端应用（登录/注册/首页/个人中心/强制改密）
+└── plus-ui-client/     # 🎨 用户端前端应用（登录/注册/首页/个人中心/强制改密 + 悬浮智能助手）
     └── src/
         ├── api/        # 接口定义（走 /client/** 前缀）
         ├── components/ # 公共组件
@@ -173,8 +173,11 @@ npm run dev
 |------|------|-------------|------|
 | `BrandLogo` | `BrandLogo.vue` | `light`, `compact` | 品牌标识：渐变字母标 + YueX 用户端字标；深色/渐变底用 `light`，`compact` 只留字母标 |
 | `AuthShell` | `AuthShell.vue` | `title`, `subtitle`（默认插槽 = 表单，`footer` 插槽 = 底部链接） | 登录 / 注册 / 强制改密共用的认证页外壳：左侧品牌介绍区 + 右侧白卡，窄屏自动收起品牌区 |
-| `UserHeader` | `UserHeader.vue` | — | 用户端顶栏：品牌、首页 / 个人中心导航、账号下拉（个人中心 / 去管理端 / 退出） |
+| `UserHeader` | `UserHeader.vue` | — | 用户端顶栏：品牌、首页 / 智能助手 / 个人中心导航、账号下拉（个人中心 / 去管理端 / 退出）；「智能助手」按钮打开右下角悬浮窗 |
 | `ActionCard` | `ActionCard.vue` | `title`, `desc`, `icon`, `tone`（blue / green / amber / red） | 首页快捷入口卡片（浅染图标底 + 标题说明 + 箭头，emit `click`） |
+| `AssistantWidget` | `assistant/AssistantWidget.vue` | — | 全站悬浮智能助手入口：右下角固定按钮 + 非模态弹窗，不占页面布局；登录后显示，登录/注册/强制改密页隐藏，旧 `/ai/chat` 地址重定向首页 |
+| `AssistantChat` | `assistant/AssistantChat.vue` | —（emit `close`） | 悬浮窗内容：AI 状态、快捷提问、流式对话、停止 / 复制、历史会话入口；首次打开才请求接口，关闭后保留当前会话 |
+| `AssistantHistory` | `assistant/AssistantHistory.vue` | `conversations`, `activeId` | 历史会话列表（emit `open` / `delete`），供 `AssistantChat` 的弹层使用 |
 
 ---
 
@@ -332,6 +335,7 @@ npm run dev
 | `useTagsViewStore` | `tagsView` | 多标签页 | `visitedViews`, `cachedViews`, `iframeViews` | `addView`, `delView`, `delAllViews`, `delOthersViews` 等 |
 | `useDictStore` | `dict` | 字典数据缓存 | `dict` (Map) | `getDict`, `setDict`, `removeDict`, `cleanDict` |
 | `useNoticeStore` | `notice` | 实时通知 | `notices` (Array) | `addNotice`, `removeNotice`, `readAll` |
+| `useAssistantStore` | `assistant` | 用户端智能助手悬浮窗（`plus-ui-client`） | `visible` | `open`, `close`, `toggle` |
 
 ### Store 使用示例
 
@@ -589,7 +593,7 @@ npm run build:prod
 | 类型检查 | `package.json` 暂无 `typecheck` script；直接跑 `npx vue-tsc --noEmit` 仍有历史报错（流程模块 0 报错） |
 | 测试 | Vitest 已安装，但仓库内无测试文件 |
 | 流程模块 | 管理端流程定义/实例/待办/已办/发起、会签/或签、链路详情、任务拓展四类型已完成；**尚无任何 `flowView.ts` 业务接入** |
-| 用户端 | `plus-ui-client` 只有登录/注册/首页/个人中心/强制改密，无流程审批页面 |
+| 用户端 | `plus-ui-client` 只有登录/注册/首页/个人中心/强制改密 + 右下角悬浮智能助手，无流程审批页面；智能助手不再占用独立路由 |
 | 演示数据 | SQL 在后端 `script/demo/`；素材在 `public/demo/` |
 
 ### 优化建议（按优先级）
