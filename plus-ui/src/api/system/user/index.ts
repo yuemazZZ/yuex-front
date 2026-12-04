@@ -216,13 +216,12 @@ export const updateAuthRole = (data: { userId: string; roleIds: string }) => {
 };
 
 /**
- * 查询部门及以下所有用户（负责人候选人下拉，最多 50 条）
- * @param deptId 部门ID
+ * 查询可选用户清单（部门负责人等下拉候选，全部本企业用户，最多 50 条）
  * @param params keyword 昵称/手机号模糊关键字（纯数字按手机号查）；userId 已选用户ID（非空时一并带回，用于回显）
  */
-export const listUserByDeptId = (deptId: string | number, params?: { keyword?: string; userId?: string | number }): AxiosPromise<UserVO[]> => {
+export const listSelectableUser = (params?: { keyword?: string; userId?: string | number }): AxiosPromise<UserVO[]> => {
   return request({
-    url: '/system/user/list/dept/' + deptId,
+    url: '/system/user/list/selectable',
     method: 'get',
     params
   });
@@ -267,5 +266,5 @@ export default {
   deptTreeSelect,
   deptTreeIgnoreDataScope,
   listIgnoreDataScope,
-  listUserByDeptId
+  listSelectableUser
 };

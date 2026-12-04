@@ -107,11 +107,10 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="负责人" prop="leader">
-              <!-- 新增时部门还不存在、其下没有候选人，先不让选：选了上级部门的人，改的时候不在本部门候选里就只剩一个 ID -->
+              <!-- 候选人取全部本企业用户，新增部门时也能直接选 -->
               <el-select
                 v-model="form.leader"
-                :placeholder="form.deptId ? '请选择负责人，可按昵称/手机号搜索' : '保存后再设置负责人'"
-                :disabled="!form.deptId"
+                placeholder="请选择负责人，可按昵称/手机号搜索"
                 filterable
                 remote
                 :remote-method="loadDeptUsers"
@@ -155,7 +154,7 @@
 import {addDept, delDept, getDept, listDept, listDeptExcludeChild, updateDept} from '@/api/system/dept';
 import {DeptForm, DeptQuery, DeptVO} from '@/api/system/dept/types';
 import {UserVO} from '@/api/system/user/types';
-import {listUserByDeptId} from '@/api/system/user';
+import {listSelectableUser} from '@/api/system/user';
 
 interface DeptOptionsType {
   deptId: number | string;
@@ -228,26 +227,17 @@ const getList = async () => {
 };
 
 /**
- * 加载负责人候选人（部门及以下所有用户，不限本级，最多 50 条）
+ * 加载负责人候选人（全部本企业用户，最多 50 条）
  *
- * 只在本部门已存在时（修改）加载：新增时部门还没有，候选只能来自上级部门，选进来的人
- * 改的时候不在本部门候选里、下拉只剩一个 ID。keyword 非空时按昵称或手机号模糊查（纯数字按手机号）。
+ * 不再按部门限制：新增部门（部门还不存在）时也能直接选人。
+ * keyword 非空时按昵称或手机号模糊查（纯数字按手机号）。
  * 已选的负责人按 ID 一并带回，否则换了关键字后下拉里没有他，只显示一个裸 ID。
  * @param keyword 昵称 / 手机号关键字（远程搜索传入）
  */
 async function loadDeptUsers(keyword = '') {
-  const deptId = form.value.deptId;
-  if (deptId === null || deptId === '' || deptId === undefined) {
-    deptUserList.value = [];
-    return;
-  }
   deptUserLoading.value = true;
   try {
-    const res = await listUserByDeptId(deptId, { keyword: keyword || undefined, userId: form.value.leader });
-    // 请求返回时弹窗可能已切到别的部门，丢掉过期结果
-    if (String(deptId) !== String(form.value.deptId)) {
-      return;
-    }
+    const res = await listSelectableUser({ keyword: keyword || undefined, userId: form.value.leader });
     deptUserList.value = res.data;
   } finally {
     deptUserLoading.value = false;
@@ -262,7 +252,7 @@ const cancel = () => {
 /** 表单重置 */
 const reset = () => {
   form.value = { ...initFormData };
-  // 负责人候选跟着部门走，清掉上一次弹窗留下的人，避免新增时选到别的部门的人
+  // 清掉上一次弹窗留下的候选人，避免回显串到别的部门
   deptUserList.value = [];
   deptFormRef.value?.resetFields();
 };
