@@ -142,15 +142,21 @@ const open = async (row: FlowTaskInfoVo, act: ActionType) => {
   form.comment = '';
   rejectTargets.value = [];
   nextApprover.value = null;
-  // 驳回需要先拿到可选的目标节点，拉取失败则不打开弹窗
-  if (act === 'reject') {
-    const res = await listRejectTargets(row.taskId);
-    rejectTargets.value = res.data || [];
-  }
-  // 通过前先看下一节点是否要求由本审批人指定审批人；返回 null 表示无需指定
-  if (act === 'approve') {
-    const res = await getNextApprovers(row.taskId);
-    nextApprover.value = res.data || null;
+  // 前置数据（驳回目标节点 / 下一节点候选审批人）拉取失败时不打开弹窗，避免半初始化状态下提交
+  try {
+    // 驳回需要先拿到可选的目标节点
+    if (act === 'reject') {
+      const res = await listRejectTargets(row.taskId);
+      rejectTargets.value = res.data || [];
+    }
+    // 通过前先看下一节点是否要求由本审批人指定审批人；返回 null 表示无需指定
+    if (act === 'approve') {
+      const res = await getNextApprovers(row.taskId);
+      nextApprover.value = res.data || null;
+    }
+  } catch {
+    proxy?.$modal.msgError(act === 'reject' ? '驳回目标节点加载失败，请稍后重试' : '下一节点审批人加载失败，请稍后重试');
+    return;
   }
   visible.value = true;
 };
@@ -169,15 +175,33 @@ const onUserConfirm = (users: any[]) => {
 const submit = async () => {
   const valid = await formRef.value?.validate().catch(() => false);
   if (!valid) return;
+  // 驳回 / 转办提交前二次确认（驳回会退回节点、转办后任务易主，都属于影响他人的不可逆动作）；同意不强制
+  if (action.value === 'reject') {
+    try {
+      await proxy?.$modal.confirm('是否确认驳回该任务？');
+    } catch {
+      // 用户点了取消，什么都不做
+      return;
+    }
+  } else if (action.value === 'transfer') {
+    try {
+      await proxy?.$modal.confirm(form.assigneeNickName ? `是否确认转办给「${form.assigneeNickName}」？` : '是否确认转办该任务？');
+    } catch {
+      // 用户点了取消，什么都不做
+      return;
+    }
+  }
+  const task = currentTask.value;
+  if (!task) return;
   buttonLoading.value = true;
   try {
-    const base = { taskId: currentTask.value?.taskId, instanceId: currentTask.value?.instanceId, comment: form.comment };
+    const base = { taskId: task.taskId, instanceId: task.instanceId, comment: form.comment };
     if (action.value === 'approve') {
       await approveFlow({ ...base, nextApproverIds: nextApprover.value ? form.nextApproverIds : undefined });
     } else if (action.value === 'reject') {
-      await rejectFlow({ ...base, targetNodeId: form.targetNodeId });
+      await rejectFlow({ ...base, targetNodeId: form.targetNodeId as string | number });
     } else {
-      await transferFlow({ ...base, assigneeId: form.assigneeId });
+      await transferFlow({ ...base, assigneeId: form.assigneeId as string | number });
     }
     proxy?.$modal.msgSuccess('操作成功');
     closeDialog();

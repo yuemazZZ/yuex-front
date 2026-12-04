@@ -212,9 +212,13 @@ const jumpByPcUrl = (pcUrl: string) => {
   }
 };
 
-/** 流程待办整行点击：首页只做跳转，办理（通过/驳回/转办）仍在「我的待办」页内完成 */
-const handleFlowClick = () => {
-  router.push('/flow/flowTodo');
+/**
+ * 流程待办整行点击：带 taskId 深链到「我的待办」，落地页列表加载后自动打开对应任务的办理弹窗
+ *
+ * 必须用字符串形式 push（withBackUrl 内部已处理）：`push({ path })` 会丢掉 path 里的 `?taskId=`
+ */
+const handleFlowClick = (row: FlowTaskInfoVo) => {
+  router.push(withBackUrl(`/flow/flowTodo?taskId=${row.taskId}`, route.path));
 };
 
 /** 消息点击：先标记已读再刷新列表（未读消息标记后即从首页消失），有 pcUrl 才跳转 */

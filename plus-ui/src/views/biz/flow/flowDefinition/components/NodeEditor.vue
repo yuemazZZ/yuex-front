@@ -6,7 +6,12 @@
       <template #header>
         <div class="flex justify-between items-center">
           <span>节点 {{ index + 1 }}</span>
-          <el-button link type="danger" icon="Delete" @click="removeNode(index)">删除</el-button>
+          <div>
+            <el-button link type="primary" icon="Top" :disabled="index === 0" @click="moveNode(index, -1)">上移</el-button>
+            <el-button link type="primary" icon="Bottom" :disabled="index === nodes.length - 1" @click="moveNode(index, 1)">下移</el-button>
+            <el-button link type="primary" icon="CopyDocument" @click="copyNode(index)">复制</el-button>
+            <el-button link type="danger" icon="Delete" @click="removeNode(index)">删除</el-button>
+          </div>
         </div>
       </template>
 
@@ -68,8 +73,8 @@
 </template>
 
 <script setup lang="ts">
-import { optionSelect as optionSelectUser } from '@/api/system/user';
-import { optionSelect as optionSelectRole } from '@/api/system/role';
+import { optionSelectIgnoreDataScope as optionSelectUser } from '@/api/system/user';
+import { optionSelectIgnoreDataScope as optionSelectRole } from '@/api/system/role';
 
 const props = defineProps<{ nodes: any[] }>();
 
@@ -103,21 +108,108 @@ const addNode = () => {
   });
 };
 
+/**
+ * 清理节点下标缓存
+ *
+ * userMap / roleMap 按节点下标缓存回显用的用户 / 角色对象，节点增删、上下移后
+ * 必须同步平移缓存，否则标签会错位到别的节点上。
+ */
+const removeCacheAt = (map: Record<number, any[]>, index: number) => {
+  const next: Record<number, any[]> = {};
+  Object.keys(map).forEach((key) => {
+    const i = Number(key);
+    if (i < index) next[i] = map[i];
+    else if (i > index) next[i - 1] = map[i];
+  });
+  return next;
+};
+
 /** 删除节点（后面的节点会前移一位，回显缓存必须跟着平移，否则标签会错位到别的节点上） */
 const removeNode = (index: number) => {
   props.nodes.splice(index, 1);
-  const shift = (map: Record<number, any[]>) => {
-    const next: Record<number, any[]> = {};
-    Object.keys(map).forEach((key) => {
-      const i = Number(key);
-      if (i < index) next[i] = map[i];
-      else if (i > index) next[i - 1] = map[i];
-    });
-    return next;
-  };
-  userMap.value = shift(userMap.value);
-  roleMap.value = shift(roleMap.value);
+  userMap.value = removeCacheAt(userMap.value, index);
+  roleMap.value = removeCacheAt(roleMap.value, index);
 };
+
+/** 交换两个下标的回显缓存（节点上移 / 下移时保持标签跟随节点） */
+const swapCache = (map: Record<number, any[]>, from: number, to: number) => {
+  const next: Record<number, any[]> = {};
+  Object.keys(map).forEach((key) => {
+    const i = Number(key);
+    if (i === from) next[to] = map[i];
+    else if (i === to) next[from] = map[i];
+    else next[i] = map[i];
+  });
+  return next;
+};
+
+/** 上移 / 下移节点（同步平移 userMap / roleMap 的下标缓存） */
+const moveNode = (index: number, offset: -1 | 1) => {
+  const target = index + offset;
+  if (target < 0 || target >= props.nodes.length) return;
+  const [node] = props.nodes.splice(index, 1);
+  props.nodes.splice(target, 0, node);
+  userMap.value = swapCache(userMap.value, index, target);
+  roleMap.value = swapCache(roleMap.value, index, target);
+};
+
+/** 在 from 位置插入一个节点后，把 >= from 的下标缓存整体后移一位 */
+const shiftCacheAfterInsert = (map: Record<number, any[]>, from: number) => {
+  const next: Record<number, any[]> = {};
+  Object.keys(map).forEach((key) => {
+    const i = Number(key);
+    next[i >= from ? i + 1 : i] = map[i];
+  });
+  return next;
+};
+
+/**
+ * 复制节点：复制配置后插到当前节点后面，并重新解析回显
+ *
+ * 复制出来的节点与源节点审批人配置完全一致，但缓存是按下标存的，插入后先整体后移，
+ * 再统一按配置重新反查用户 / 角色名，保证标签不串位。
+ */
+const copyNode = async (index: number) => {
+  const source = props.nodes[index];
+  if (!source) return;
+  props.nodes.splice(index + 1, 0, { ...source });
+  userMap.value = shiftCacheAfterInsert(userMap.value, index + 1);
+  roleMap.value = shiftCacheAfterInsert(roleMap.value, index + 1);
+  await resolveNodeDisplay();
+};
+
+/**
+ * 上一次各节点的审批人类型（按节点对象引用记录）
+ *
+ * 不能用「数组下标」比对：节点上移/下移/复制/删除后同一下标对应的已是另一个节点，
+ * 按 index 比对会把没改类型的节点误判成切换，进而清空它的审批人配置。
+ */
+const lastApproverTypes = new WeakMap<object, string>();
+
+/**
+ * 审批人类型切换时清空该节点配置
+ *
+ * user / role / expr 的 approverConfig 语义完全不同（用户ID被当角色ID解析会错位），
+ * 切换类型时一并清空配置与该下标的回显缓存，避免把旧类型的 ID 带进新类型提交。
+ */
+watch(
+  () => props.nodes,
+  (nodes) => {
+    nodes.forEach((node) => {
+      const prevType = lastApproverTypes.get(node);
+      if (prevType !== undefined && prevType !== node.approverType) {
+        node.approverConfig = '';
+        const index = props.nodes.indexOf(node);
+        if (index >= 0) {
+          userMap.value[index] = [];
+          roleMap.value[index] = [];
+        }
+      }
+      lastApproverTypes.set(node, node.approverType);
+    });
+  },
+  { deep: true, immediate: true }
+);
 
 /** 解析审批人配置中的ID列表 */
 const parseIds = (config: string) => {
@@ -205,19 +297,27 @@ const resolveNodeDisplay = async (nodes?: any[]) => {
   });
   const allUserIds = [...new Set(userConfigs.flatMap((c) => c.ids))];
   if (allUserIds.length > 0) {
-    const res = await optionSelectUser(allUserIds);
-    const userById = new Map((res.data as any[]).map((u) => [String(u.userId), u]));
-    userConfigs.forEach((c) => {
-      userMap.value[c.index] = c.ids.map((id) => userById.get(String(id))).filter(Boolean);
-    });
+    try {
+      const res = await optionSelectUser(allUserIds);
+      const userById = new Map((res.data as any[]).map((u) => [String(u.userId), u]));
+      userConfigs.forEach((c) => {
+        userMap.value[c.index] = c.ids.map((id) => userById.get(String(id))).filter(Boolean);
+      });
+    } catch {
+      // 用户回显失败不阻塞弹窗：审批人标签退化为不展示，已配置的 ID 仍随表单提交
+    }
   }
   const allRoleIds = [...new Set(roleConfigs.flatMap((c) => c.ids))];
   if (allRoleIds.length > 0) {
-    const res = await optionSelectRole(allRoleIds);
-    const roleById = new Map((res.data as any[]).map((r) => [String(r.roleId), r]));
-    roleConfigs.forEach((c) => {
-      roleMap.value[c.index] = c.ids.map((id) => roleById.get(String(id))).filter(Boolean);
-    });
+    try {
+      const res = await optionSelectRole(allRoleIds);
+      const roleById = new Map((res.data as any[]).map((r) => [String(r.roleId), r]));
+      roleConfigs.forEach((c) => {
+        roleMap.value[c.index] = c.ids.map((id) => roleById.get(String(id))).filter(Boolean);
+      });
+    } catch {
+      // 角色回显失败不阻塞弹窗：角色标签退化为不展示，已配置的 ID 仍随表单提交
+    }
   }
 };
 

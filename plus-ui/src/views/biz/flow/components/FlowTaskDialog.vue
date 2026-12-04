@@ -19,6 +19,8 @@
           <el-button type="danger" icon="Close" @click="openAction('reject')">驳回</el-button>
           <el-button type="success" icon="Select" @click="openAction('approve')">同意</el-button>
         </template>
+        <!-- 我的发起：已驳回 / 已撤销可由当前发起人重新提交 -->
+        <el-button v-if="canResubmit" type="primary" icon="RefreshRight" @click="handleResubmit">重新提交</el-button>
         <!-- 我的发起：进行中 / 已驳回可撤销 -->
         <el-button v-if="canCancel" type="danger" icon="Delete" @click="handleCancel">撤销</el-button>
         <el-button @click="closeDialog">关 闭</el-button>
@@ -44,7 +46,7 @@
  *
  * 行数据自带 businessType / businessId / instanceId，故不需要额外查流程实例。
  */
-import { cancelFlow, getFlowChain } from '@/api/biz/flow';
+import { cancelFlow, getFlowChain, resubmitFlow } from '@/api/biz/flow';
 import { FlowInstanceVO } from '@/api/biz/flow/flowInstance/types';
 import { FlowTaskInfoVo } from '@/api/biz/flow/flowTodo/types';
 import useDialog from '@/hooks/useDialog';
@@ -101,6 +103,9 @@ const isCurrentInitiator = computed(() => {
 /** 是否显示「撤销」：仅我的发起，且仍为当前发起人，且流程进行中(0) / 已驳回(2) */
 const canCancel = computed(() => mode.value === 'initiated' && isCurrentInitiator.value && ['0', '2'].includes(String(currentRow.value?.status)));
 
+/** 是否显示「重新提交」：仅我的发起，且仍为当前发起人，且流程已驳回(2) / 已撤销(3) */
+const canResubmit = computed(() => mode.value === 'initiated' && isCurrentInitiator.value && ['2', '3'].includes(String(currentRow.value?.status)));
+
 /** 加载审批链路 */
 const loadChain = async () => {
   const instanceId = currentRow.value?.instanceId;
@@ -112,6 +117,9 @@ const loadChain = async () => {
   try {
     const res = await getFlowChain(instanceId);
     chainItems.value = buildChainItems(res.data || [], biz_flow_task_status.value);
+  } catch {
+    // 链路加载失败不阻塞弹窗（业务内容与底部动作仍可用），给出明确提示避免用户以为没流程
+    proxy?.$modal.msgError('审批链路加载失败，请稍后重试');
   } finally {
     chainLoading.value = false;
   }
@@ -128,7 +136,12 @@ const open = async (row: FlowRow, m: FlowTaskDialogMode = 'handle') => {
   currentRow.value = row;
   title.value = m === 'handle' ? '流程处理' : '流程详情';
   visible.value = true;
-  await loadChain();
+  try {
+    await loadChain();
+  } catch {
+    // loadChain 内部已提示，这里兜底避免任何异常冒泡成 unhandled rejection
+    proxy?.$modal.msgError('审批链路加载失败，请稍后重试');
+  }
 };
 
 /** 底部动作按钮 → 打开动作弹窗 */
@@ -165,6 +178,37 @@ const handleCancel = async () => {
   if (!instanceId) return;
   await cancelFlow(instanceId);
   proxy?.$modal.msgSuccess('撤销成功');
+  emit('success');
+  closeDialog();
+};
+
+/**
+ * 重新提交流程（仅我的发起，已驳回 / 已撤销）
+ *
+ * 复用原实例重新提交（后端 /flow/resubmit 已限制仅当前发起人或拥有 flow:flowInstance:edit 权限）。
+ * 提交后实例状态回到进行中，currentRow 仍是列表传进来的旧行对象，故直接关弹窗刷新列表。
+ */
+const handleResubmit = async () => {
+  try {
+    await proxy?.$modal.confirm('是否确认重新提交该流程？');
+  } catch {
+    // 用户点了取消，什么都不做
+    return;
+  }
+  const row = currentRow.value;
+  if (!row) return;
+  try {
+    // businessId 一律字符串透传，雪花 ID 禁止 Number 转换
+    await resubmitFlow({
+      businessType: row.businessType,
+      businessId: String(row.businessId),
+      title: row.title
+    });
+  } catch {
+    // 失败提示由 request 统一负责，保持弹窗打开便于重试
+    return;
+  }
+  proxy?.$modal.msgSuccess('提交成功');
   emit('success');
   closeDialog();
 };

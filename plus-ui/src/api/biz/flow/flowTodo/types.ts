@@ -110,6 +110,11 @@ export interface FlowTaskInfoVo {
   initiatorId: string | number;
 
   /**
+   * 发起人昵称（后端 @Translation 带回，列表展示用）
+   */
+  initiatorNickName?: string;
+
+  /**
    * 业务类型
    */
   businessType: string;

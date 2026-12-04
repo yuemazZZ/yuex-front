@@ -40,6 +40,11 @@ export interface FlowNodeVO {
   approveMode: string;
 
   /**
+   * 是否由上一审批人指定（1是 0否；为 1 时 approverConfig 只作为候选范围）
+   */
+  pickAssignee?: string;
+
+  /**
    * 条件表达式（支持${}与SpringEL，发起及审批后按条件动态重建链路，不满足的节点删除，为空表示总是参与）
    */
   conditionExpr: string;

@@ -35,6 +35,21 @@ export const optionSelect = (roleIds: (number | string)[]): AxiosPromise<RoleVO[
 };
 
 /**
+ * 通过roleIds查询角色（忽略数据权限，仅需登录）
+ *
+ * 流程定义 / 节点回显专用：能选到谁由 listIgnoreDataScope 决定，预选也得是同一个口径，
+ * 否则只有流程权限的角色一打开弹窗就 403、已配置的角色名解析不出来。
+ *
+ * @param roleIds 角色ID集合
+ */
+export const optionSelectIgnoreDataScope = (roleIds: (number | string)[]): AxiosPromise<RoleVO[]> => {
+  return request({
+    url: '/system/role/optionselectIgnoreDataScope?roleIds=' + roleIds,
+    method: 'get'
+  });
+};
+
+/**
  * 查询角色详细
  */
 export const getRole = (roleId: string | number): AxiosPromise<RoleVO> => {

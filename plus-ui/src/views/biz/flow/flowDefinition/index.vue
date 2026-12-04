@@ -26,6 +26,9 @@
             <el-button type="primary" plain icon="Plus" @click="handleAdd" v-hasPermi="['flow:flowDefinition:add']">新增</el-button>
           </el-col>
           <el-col :span="1.5">
+            <el-button type="warning" plain icon="Download" @click="handleExport" v-hasPermi="['flow:flowDefinition:export']">导出</el-button>
+          </el-col>
+          <el-col :span="1.5">
             <el-button type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete()" v-hasPermi="['flow:flowDefinition:remove']"
               >删除</el-button
             >
@@ -36,7 +39,7 @@
 
       <el-table v-loading="loading" border :data="flowDefinitionList" @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="55" align="center" />
-        <el-table-column label="流程定义ID" align="center" prop="definitionId" v-if="true" />
+        <el-table-column label="流程定义ID" align="center" prop="definitionId" />
         <el-table-column label="流程名称" align="center" prop="flowName" />
         <el-table-column label="流程标识" align="center" prop="flowKey" />
         <el-table-column label="版本号" align="center" prop="version" />
@@ -53,6 +56,9 @@
         </el-table-column>
         <el-table-column label="操作" align="center" fixed="right" class-name="small-padding fixed-width">
           <template #default="scope">
+            <el-tooltip content="编辑" placement="top">
+              <el-button link type="primary" icon="Edit" @click="handleEdit(scope.row)" v-hasPermi="['flow:flowDefinition:edit']"></el-button>
+            </el-tooltip>
             <el-tooltip content="新增版本" placement="top">
               <el-button
                 link
@@ -65,6 +71,15 @@
             <el-tooltip content="查看历史版本" placement="top">
               <el-button link type="primary" icon="Clock" @click="handleViewVersions(scope.row)"></el-button>
             </el-tooltip>
+            <el-tooltip :content="scope.row.status === '0' ? '停用' : '启用'" placement="top">
+              <el-button
+                link
+                type="primary"
+                :icon="scope.row.status === '0' ? 'VideoPause' : 'VideoPlay'"
+                @click="handleToggleStatus(scope.row)"
+                v-hasPermi="['flow:flowDefinition:edit']"
+              ></el-button>
+            </el-tooltip>
             <el-tooltip content="删除" placement="top">
               <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)" v-hasPermi="['flow:flowDefinition:remove']"></el-button>
             </el-tooltip>
@@ -75,14 +90,14 @@
       <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList" />
     </el-card>
 
-    <!-- 新增 / 新增版本对话框 -->
+    <!-- 新增 / 编辑 / 新增版本对话框 -->
     <el-dialog :title="dialog.title" v-model="dialog.visible" width="700px" append-to-body>
       <el-form ref="flowDefinitionFormRef" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="流程名称" prop="flowName">
           <el-input v-model="form.flowName" :disabled="versionMode" placeholder="请输入流程名称" />
         </el-form-item>
         <el-form-item label="流程标识" prop="flowKey">
-          <el-input v-model="form.flowKey" :disabled="versionMode" placeholder="请输入流程标识" />
+          <el-input v-model="form.flowKey" :disabled="versionMode || editMode" placeholder="请输入流程标识" />
         </el-form-item>
         <el-form-item label="状态" prop="status">
           <el-radio-group v-model="form.status">
@@ -92,7 +107,8 @@
         <el-form-item label="备注" prop="remark">
           <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
         </el-form-item>
-        <el-form-item label="审批节点" required>
+        <!-- 编辑只改基础信息：后端 PUT /flow/flowDefinition 不处理节点，故不复用 NodeEditor -->
+        <el-form-item v-if="!editMode" label="审批节点" required>
           <node-editor ref="nodeEditorRef" :nodes="form.nodes" />
         </el-form-item>
       </el-form>
@@ -164,13 +180,15 @@ import {
   createFlowDefinitionVersion,
   delFlowDefinition,
   listFlowDefinition,
-  listFlowDefinitionVersions
+  listFlowDefinitionVersions,
+  updateFlowDefinition
 } from '@/api/biz/flow/flowDefinition';
 import { FlowDefinitionForm, FlowDefinitionQuery, FlowDefinitionVO } from '@/api/biz/flow/flowDefinition/types';
 import { listFlowNode, updateFlowNode } from '@/api/biz/flow/flowNode';
 import type { FlowNodeVO } from '@/api/biz/flow/flowNode/types';
-import { optionSelect as optionSelectUser } from '@/api/system/user';
-import { optionSelect as optionSelectRole } from '@/api/system/role';
+import { optionSelectIgnoreDataScope as optionSelectUser } from '@/api/system/user';
+import { optionSelectIgnoreDataScope as optionSelectRole } from '@/api/system/role';
+import { download } from '@/utils/request';
 import NodeEditor from './components/NodeEditor.vue';
 
 /**
@@ -185,8 +203,8 @@ interface FlowNodeRow extends FlowNodeVO {
 
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
 
-const { biz_flow_status, biz_flow_node_type, biz_flow_approver_type, biz_flow_approve_mode } = toRefs<any>(
-  proxy?.useDict('biz_flow_status', 'biz_flow_node_type', 'biz_flow_approver_type', 'biz_flow_approve_mode')
+const { biz_flow_status, biz_flow_node_type, biz_flow_approve_mode } = toRefs<any>(
+  proxy?.useDict('biz_flow_status', 'biz_flow_node_type', 'biz_flow_approve_mode')
 );
 
 const flowDefinitionList = ref<FlowDefinitionVO[]>([]);
@@ -194,16 +212,16 @@ const buttonLoading = ref(false);
 const loading = ref(true);
 const showSearch = ref(true);
 const ids = ref<Array<string | number>>([]);
-const single = ref(true);
 const multiple = ref(true);
 const total = ref(0);
 const versionMode = ref(false);
+const editMode = ref(false);
 const versionVisible = ref(false);
 const versionList = ref<FlowDefinitionVO[]>([]);
 const nodeDetailVisible = ref(false);
-const nodeDetailList = ref<any[]>([]);
+const nodeDetailList = ref<FlowNodeRow[]>([]);
 const nodeDetailChain = ref<any[]>([]);
-const clickedNode = ref<any>(null);
+const clickedNode = ref<FlowNodeRow | null>(null);
 const clickedNodeName = ref('');
 const clickedNodeVisible = ref(false);
 const nodeEditorRef = ref();
@@ -245,10 +263,17 @@ const { queryParams, form, rules } = toRefs(data);
 /** 查询流程定义列表 */
 const getList = async () => {
   loading.value = true;
-  const res = await listFlowDefinition(queryParams.value);
-  flowDefinitionList.value = res.rows;
-  total.value = res.total;
-  loading.value = false;
+  try {
+    const res = await listFlowDefinition(queryParams.value);
+    flowDefinitionList.value = res.rows;
+    total.value = res.total;
+  } catch {
+    // 失败提示由 request 统一负责，列表置空避免残留上一次数据
+    flowDefinitionList.value = [];
+    total.value = 0;
+  } finally {
+    loading.value = false;
+  }
 };
 
 /** 取消按钮 */
@@ -265,6 +290,7 @@ const reset = () => {
   // 同时清掉 NodeEditor 里按下标缓存的审批人标签（组件在弹窗关闭后不销毁）
   nodeEditorRef.value?.resolveNodeDisplay([]);
   versionMode.value = false;
+  editMode.value = false;
   flowDefinitionFormRef.value?.resetFields();
 };
 
@@ -283,7 +309,6 @@ const resetQuery = () => {
 /** 多选框选中数据 */
 const handleSelectionChange = (selection: FlowDefinitionVO[]) => {
   ids.value = selection.map((item) => item.definitionId);
-  single.value = selection.length != 1;
   multiple.value = !selection.length;
 };
 
@@ -295,17 +320,39 @@ const handleAdd = () => {
   dialog.title = '添加流程定义';
 };
 
+/**
+ * 编辑按钮操作
+ *
+ * 只编辑流程名称 / 备注 / 状态：后端 PUT /flow/flowDefinition 不处理节点，
+ * 节点维护走「新增版本」（复制旧版本节点后编辑），故这里不打开 NodeEditor。
+ */
+const handleEdit = (row: FlowDefinitionVO) => {
+  reset();
+  editMode.value = true;
+  form.value.definitionId = row.definitionId;
+  form.value.flowName = row.flowName;
+  form.value.flowKey = row.flowKey;
+  form.value.status = row.status;
+  form.value.remark = row.remark;
+  form.value.nodes = [];
+  dialog.title = '编辑流程定义';
+  dialog.visible = true;
+};
+
 /** 新增版本按钮操作 */
 const handleCopyVersion = async (row: FlowDefinitionVO) => {
   reset();
   versionMode.value = true;
   form.value.flowKey = row.flowKey;
   form.value.flowName = row.flowName;
+  // 复制旧版本时状态 / 备注一并带过来：status 默认 '0' 会把停用版本意外启用
+  form.value.status = row.status;
+  form.value.remark = row.remark;
   // 回显：复制旧版本审批节点供编辑（开始/结束由后端自动生成）
   const nodeRes = await listFlowNode({ definitionId: row.definitionId, pageNum: 1, pageSize: 1000 });
   form.value.nodes = nodeRes.rows
-    .filter((n: any) => n.nodeType === '1')
-    .map((n: any) => ({
+    .filter((n) => n.nodeType === '1')
+    .map((n) => ({
       nodeName: n.nodeName,
       nodeType: n.nodeType,
       approverType: n.approverType,
@@ -321,25 +368,106 @@ const handleCopyVersion = async (row: FlowDefinitionVO) => {
   await nodeEditorRef.value?.resolveNodeDisplay(form.value.nodes);
 };
 
+/** 审批人配置是否为空（user/role 存 ID JSON 数组，空数组也视为未配置） */
+const approverConfigEmpty = (node: any) => {
+  const config = String(node.approverConfig ?? '').trim();
+  if (!config) return true;
+  if (node.approverType === 'user' || node.approverType === 'role') {
+    try {
+      const arr = JSON.parse(config);
+      return !Array.isArray(arr) || arr.length === 0;
+    } catch {
+      return true;
+    }
+  }
+  return false;
+};
+
+/** 提交前校验节点：至少一个节点，逐节点校验名称与审批人配置（后端同样有校验，前端先拦一层） */
+const validateNodes = () => {
+  const nodes = form.value.nodes || [];
+  if (nodes.length === 0) {
+    proxy?.$modal.msgError('请至少添加一个审批节点');
+    return false;
+  }
+  for (let i = 0; i < nodes.length; i++) {
+    const node = nodes[i];
+    const label = `第 ${i + 1} 个节点`;
+    if (!String(node.nodeName ?? '').trim()) {
+      proxy?.$modal.msgError(`${label}名称不能为空`);
+      return false;
+    }
+    if (approverConfigEmpty(node)) {
+      proxy?.$modal.msgError(node.approverType === 'expr' ? `${label}的审批人表达式不能为空` : `${label}请至少选择一个审批人`);
+      return false;
+    }
+  }
+  return true;
+};
+
 /** 提交按钮 */
 const submitForm = () => {
   flowDefinitionFormRef.value?.validate(async (valid: boolean) => {
-    if (valid) {
-      if (!form.value.nodes || form.value.nodes.length === 0) {
-        proxy?.$modal.msgError('请至少添加一个审批节点');
-        return;
-      }
+    if (!valid) return;
+    // 编辑只提交基础信息，不带 nodes（后端该接口不处理节点）
+    if (editMode.value) {
       buttonLoading.value = true;
-      if (versionMode.value) {
-        await createFlowDefinitionVersion(form.value).finally(() => (buttonLoading.value = false));
-      } else {
-        await addFlowDefinition(form.value).finally(() => (buttonLoading.value = false));
+      try {
+        await updateFlowDefinition({
+          definitionId: form.value.definitionId,
+          flowName: form.value.flowName,
+          flowKey: form.value.flowKey,
+          status: form.value.status,
+          remark: form.value.remark
+        });
+      } finally {
+        buttonLoading.value = false;
       }
       proxy?.$modal.msgSuccess('操作成功');
       dialog.visible = false;
       await getList();
+      return;
     }
+    if (!validateNodes()) return;
+    buttonLoading.value = true;
+    try {
+      if (versionMode.value) {
+        await createFlowDefinitionVersion(form.value);
+      } else {
+        await addFlowDefinition(form.value);
+      }
+    } finally {
+      buttonLoading.value = false;
+    }
+    proxy?.$modal.msgSuccess('操作成功');
+    dialog.visible = false;
+    await getList();
   });
+};
+
+/**
+ * 启用 / 停用快捷操作
+ *
+ * 同样走 PUT /flow/flowDefinition（只更新基础信息，不带 nodes）；行数据补齐后再提交，
+ * 避免后端按整体更新时把未传字段置空。
+ */
+const handleToggleStatus = async (row: FlowDefinitionVO) => {
+  const nextStatus = row.status === '0' ? '1' : '0';
+  const text = nextStatus === '0' ? '启用' : '停用';
+  await updateFlowDefinition({
+    definitionId: row.definitionId,
+    flowName: row.flowName,
+    flowKey: row.flowKey,
+    status: nextStatus,
+    remark: row.remark
+  });
+  proxy?.$modal.msgSuccess(`${text}成功`);
+  await getList();
+};
+
+/** 导出按钮操作 */
+const handleExport = () => {
+  download('/flow/flowDefinition/export', queryParams.value, '流程定义.xlsx');
 };
 
 /** 删除按钮操作 */
@@ -360,7 +488,7 @@ const handleViewVersions = async (row: FlowDefinitionVO) => {
 
 /** 节点详情按钮操作 */
 const handleNodeDetail = async (row: FlowDefinitionVO) => {
-  const res = await listFlowNode({ definitionId: row.definitionId, pageNum: 1, pageSize: 100 });
+  const res = await listFlowNode({ definitionId: row.definitionId, pageNum: 1, pageSize: 1000 });
   const nodes: FlowNodeRow[] = res.rows.sort((a, b) => Number(a.nodeSort) - Number(b.nodeSort));
   await resolveApproverNames(nodes);
   nodeDetailList.value = nodes;
@@ -379,7 +507,7 @@ const handleNodeDetail = async (row: FlowDefinitionVO) => {
 
 /** 点击节点查看详情 */
 const handleNodeClick = (item: any, index: number) => {
-  clickedNode.value = nodeDetailList.value[index];
+  clickedNode.value = nodeDetailList.value[index] || null;
   clickedNodeName.value = nodeDetailList.value[index]?.nodeName || '';
   clickedNodeVisible.value = true;
 };
@@ -391,7 +519,7 @@ const saveNodeName = async () => {
   await updateFlowNode(clickedNode.value);
   proxy?.$modal.msgSuccess('节点名称修改成功');
   clickedNodeVisible.value = false;
-  const idx = nodeDetailList.value.findIndex((n) => n.nodeId === clickedNode.value.nodeId);
+  const idx = nodeDetailList.value.findIndex((n) => n.nodeId === clickedNode.value?.nodeId);
   if (idx >= 0) {
     nodeDetailChain.value[idx].label = clickedNodeName.value;
   }
@@ -407,7 +535,7 @@ const approveModeLabel = (mode: string) => {
   return biz_flow_approve_mode.value.find((d: any) => d.value === mode)?.label || mode;
 };
 
-/** 解析节点审批人配置为用户昵称/角色名 */
+/** 解析节点审批人配置为用户昵称/角色名（回显走忽略数据权限接口，仅需登录） */
 const resolveApproverNames = async (nodes: FlowNodeRow[]) => {
   const userIds = new Set<string>();
   const roleIds = new Set<string>();
@@ -444,7 +572,7 @@ const resolveApproverNames = async (nodes: FlowNodeRow[]) => {
     try {
       const arr = JSON.parse(n.approverConfig);
       const map = n.approverType === 'user' ? userMap : roleMap;
-      n.approverNames = (arr || []).map((id) => map.get(String(id)) || String(id)).join('、');
+      n.approverNames = (arr || []).map((id: any) => map.get(String(id)) || String(id)).join('、');
     } catch {
       n.approverNames = n.approverConfig;
     }

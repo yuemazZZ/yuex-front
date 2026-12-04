@@ -30,6 +30,11 @@ export interface FlowHistoryVO {
   operatorId: string | number;
 
   /**
+   * 操作人昵称（后端 @Translation 带回，历史链路展示用）
+   */
+  operatorNickName?: string;
+
+  /**
    * 操作类型（submit发起 approve通过 reject驳回 transfer转办 cancel撤销）
    */
   action: string;
@@ -48,6 +53,11 @@ export interface FlowHistoryVO {
    * 操作意见
    */
   commentContent: string;
+
+  /**
+   * 操作时间（后端审计字段，历史链路展示用）
+   */
+  createTime?: string;
 
 }
 

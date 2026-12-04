@@ -50,6 +50,9 @@ const MAX_CHAIN_NAMES = 3;
 /** 审批方式文案（与 ApproveMode 枚举一致） */
 const APPROVE_MODE_LABELS: Record<string, string> = { single: '单人', all: '会签', any: '或签' };
 
+/** 审批方式文案（未配置时返回 undefined 不显示） */
+export const approveModeText = (mode?: string) => (mode ? APPROVE_MODE_LABELS[mode] || mode : undefined);
+
 /** 会签 / 或签的个人审批结果标识：同意✓ / 驳回✗（其余状态不标，避免把节点撑长） */
 const PERSON_STATUS_LABELS: Record<string, string> = { '1': '✓', '2': '✗' };
 
@@ -145,7 +148,7 @@ export const buildChainItems = (tasks: ChainTask[], options?: DictDataOption[]):
       subLabel,
       tooltip,
       // 节点上标注审批方式（单人 / 会签 / 或签），未配置时不显示
-      modeText: rep.approveMode ? APPROVE_MODE_LABELS[rep.approveMode] || rep.approveMode : undefined,
+      modeText: approveModeText(rep.approveMode),
       type: 'approval',
       status: rep.status,
       statusText: statusLabel(rep.status, options)

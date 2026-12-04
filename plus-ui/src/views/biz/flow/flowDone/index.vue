@@ -2,6 +2,9 @@
   <div class="p-2">
     <el-card shadow="hover" class="mb-[10px]">
       <el-form ref="queryFormRef" :model="queryParams" :inline="true">
+        <el-form-item label="流程标题" prop="title">
+          <el-input v-model="queryParams.title" placeholder="请输入流程标题" clearable @keyup.enter="handleQuery" />
+        </el-form-item>
         <el-form-item label="业务类型" prop="businessType">
           <el-select v-model="queryParams.businessType" placeholder="请选择业务类型" clearable>
             <el-option v-for="dict in biz_flow_business_type" :key="dict.value" :label="dict.label" :value="dict.value" />
@@ -62,10 +65,11 @@ const loading = ref(true);
 const total = ref(0);
 const doneList = ref<FlowTaskInfoVo[]>([]);
 const queryFormRef = ref<ElFormInstance>();
-const queryParams = ref<{ pageNum: number; pageSize: number; businessType?: string }>({
+const queryParams = ref<{ pageNum: number; pageSize: number; businessType?: string; title?: string }>({
   pageNum: 1,
   pageSize: 10,
-  businessType: undefined
+  businessType: undefined,
+  title: undefined
 });
 
 const flowTaskDialogRef = ref<InstanceType<typeof FlowTaskDialog>>();
@@ -78,10 +82,17 @@ const handleDetail = (row: FlowTaskInfoVo) => {
 /** 查询我的已办列表 */
 const getList = async () => {
   loading.value = true;
-  const res = await listFlowDone(queryParams.value);
-  doneList.value = res.rows;
-  total.value = res.total;
-  loading.value = false;
+  try {
+    const res = await listFlowDone(queryParams.value);
+    doneList.value = res.rows;
+    total.value = res.total;
+  } catch {
+    // 失败提示由 request 统一负责，列表置空避免残留上一次数据
+    doneList.value = [];
+    total.value = 0;
+  } finally {
+    loading.value = false;
+  }
 };
 
 /** 搜索按钮操作 */
@@ -97,6 +108,16 @@ const resetQuery = () => {
 };
 
 onMounted(() => {
+  getList();
+});
+
+// keep-alive 下首次挂载也会触发 activated，与 onMounted 叠加会双发请求，故跳过首次
+let firstActivate = true;
+onActivated(() => {
+  if (firstActivate) {
+    firstActivate = false;
+    return;
+  }
   getList();
 });
 </script>

@@ -50,6 +50,11 @@ export interface FlowInstanceVO {
   currentNodeNames?: string;
 
   /**
+   * 发起人昵称（后端 @Translation 带回，列表展示用）
+   */
+  initiatorNickName?: string;
+
+  /**
    * 发起时间
    */
   startTime: string;
@@ -157,9 +162,14 @@ export interface FlowInstanceQuery extends PageQuery {
   startTime?: string;
 
   /**
-   * 结束时间
+   * 结束时间（列表筛选时作为发起时间范围-止，格式 yyyy-MM-dd HH:mm:ss）
    */
   endTime?: string;
+
+  /**
+   * 发起时间范围-起（格式 yyyy-MM-dd HH:mm:ss）
+   */
+  beginTime?: string;
 
   /**
    * 发起人昵称（模糊筛选）
