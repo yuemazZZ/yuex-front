@@ -7,16 +7,6 @@
 
       <nav class="header-nav" aria-label="主导航">
         <router-link to="/index" class="nav-link" :class="{ active: isActive('/index') }">首页</router-link>
-        <button
-          type="button"
-          class="nav-link nav-trigger"
-          :class="{ active: assistantStore.visible }"
-          aria-haspopup="dialog"
-          :aria-expanded="assistantStore.visible"
-          @click="assistantStore.toggle()"
-        >
-          智能助手
-        </button>
         <router-link to="/profile" class="nav-link" :class="{ active: isActive('/profile') }">个人中心</router-link>
       </nav>
 
@@ -53,12 +43,10 @@
 
 <script setup lang="ts">
 import BrandLogo from '@/components/BrandLogo.vue';
-import {useAssistantStore} from '@/stores/modules/assistant';
 import {useUserStore} from '@/stores/modules/user';
 import {ArrowDown, Monitor, SwitchButton, User, UserFilled} from '@element-plus/icons-vue';
 
 const userStore = useUserStore();
-const assistantStore = useAssistantStore();
 const router = useRouter();
 const route = useRoute();
 
@@ -184,14 +172,6 @@ const handleCommand = (command: string) => {
     background: var(--brand-50);
     font-weight: 600;
   }
-}
-
-/* 「智能助手」是按钮：打开右下角悬浮窗，而不是跳页 */
-.nav-trigger {
-  border: 0;
-  background: transparent;
-  line-height: 1.5;
-  cursor: pointer;
 }
 
 .header-right {
