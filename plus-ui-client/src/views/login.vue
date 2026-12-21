@@ -1,5 +1,5 @@
 <template>
-  <AuthShell title="欢迎回来" subtitle="登录 YueX 用户端，继续你的工作">
+  <AuthShell title="欢迎回来" subtitle="登录 Axdxa 用户端，继续你的工作">
     <el-form ref="loginRef" :model="loginForm" :rules="loginRules" class="auth-form" @submit.prevent>
       <el-form-item prop="username">
         <el-input

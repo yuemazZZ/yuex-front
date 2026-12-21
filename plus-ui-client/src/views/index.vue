@@ -8,7 +8,7 @@
         <div class="welcome-content">
           <p class="welcome-eyebrow">{{ todayText }} · 用户端</p>
           <h1>{{ greeting }}，{{ displayName }}</h1>
-          <p class="welcome-desc">欢迎回到 YueX。个人资料、账号安全都可以在这里找到。</p>
+          <p class="welcome-desc">欢迎回到 Axdxa。个人资料、账号安全都可以在这里找到。</p>
           <div class="welcome-meta">
             <span class="meta-chip">
               <el-icon><User /></el-icon>
@@ -55,7 +55,7 @@
       </section>
     </main>
 
-    <footer class="page-footer">Copyright © 2024-2026 YueX All Rights Reserved.</footer>
+    <footer class="page-footer">Copyright © 2024-2026 Axdxa All Rights Reserved.</footer>
   </div>
 </template>
 

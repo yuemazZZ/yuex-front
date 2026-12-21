@@ -1,7 +1,7 @@
 <template>
   <header class="app-header">
     <div class="header-inner">
-      <router-link to="/index" class="brand-link" aria-label="YueX 用户端首页">
+      <router-link to="/index" class="brand-link" aria-label="Axdxa 用户端首页">
         <BrandLogo />
       </router-link>
 

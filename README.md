@@ -1,11 +1,11 @@
-# YueX-front — 前端应用
+# ccsa-axd-front — 前端应用
 
 基于 [RuoYi-Vue-Plus](https://gitee.com/dromara/RuoYi-Vue-Plus) 改造的全栈企业级后台管理系统的**前端**应用，采用前后端分离架构。
 
 - **前端**: Vue 3 + TypeScript + Element Plus + Vite + Pinia
 - **双应用**: 管理端 `plus-ui/`（完整后台）、用户端 `plus-ui-client/`（精简版：登录/注册/首页/个人中心）
 - **许可证**: MIT
-- **后端**: 见姊妹仓库 **YueX-api**
+- **后端**: 见姊妹仓库 **ccsa-axd-api**
 
 ---
 
@@ -34,7 +34,7 @@
 ## 项目结构
 
 ```
-YueX-front/
+ccsa-axd-front/
 ├── plus-ui/            # 🎨 管理端前端应用（完整后台）
 │   └── src/
 │       ├── api/        # 接口定义（按模块拆分）
@@ -111,7 +111,7 @@ npm install
 npm run dev
 ```
 
-> 后端需先启动（见 **YueX-api** 仓库），前端开发环境通过 Vite 代理将 `/dev-api` 转发到后端 8899 端口。
+> 后端需先启动（见 **ccsa-axd-api** 仓库），前端开发环境通过 Vite 代理将 `/dev-api` 转发到后端 8899 端口。
 
 ---
 
@@ -170,7 +170,7 @@ npm run dev
 
 | 组件 | 文件 | Props (关键) | 用途 |
 |------|------|-------------|------|
-| `BrandLogo` | `BrandLogo.vue` | `light`, `compact` | 品牌标识：渐变字母标 + YueX 用户端字标；深色/渐变底用 `light`，`compact` 只留字母标 |
+| `BrandLogo` | `BrandLogo.vue` | `light`, `compact` | 品牌标识：渐变字母标 + Axdxa 用户端字标；深色/渐变底用 `light`，`compact` 只留字母标 |
 | `AuthShell` | `AuthShell.vue` | `title`, `subtitle`（默认插槽 = 表单，`footer` 插槽 = 底部链接） | 登录 / 注册 / 强制改密共用的认证页外壳：左侧品牌介绍区 + 右侧白卡，窄屏自动收起品牌区 |
 | `UserHeader` | `UserHeader.vue` | — | 用户端顶栏：品牌、首页 / 个人中心导航、账号下拉（个人中心 / 去管理端 / 退出） |
 | `ActionCard` | `ActionCard.vue` | `title`, `desc`, `icon`, `tone`（blue / green / amber / red） | 首页快捷入口卡片（浅染图标底 + 标题说明 + 箭头，emit `click`） |
@@ -390,7 +390,7 @@ settingsStore.theme = '#409EFF';  // 自动持久化到 localStorage
 ### 添加新页面 Checklist
 
 1. **创建 API 文件** — `src/api/` 下新建文件，调用 `service.get/post/put/del`
-2. **创建页面组件** — `src/views/` 下 (可用代码生成器 `yuex-generator` 生成模板)
+2. **创建页面组件** — `src/views/` 下 (可用代码生成器 `axdxa-generator` 生成模板)
 3. **添加路由** — 后端「菜单管理」中添加菜单配置，`permissionStore.generateRoutes()` 会自动同步
 4. **权限控制** — 模板中用 `v-hasPermi`，逻辑中用 `$auth.hasPermi` 或 `checkPermi`
 
@@ -527,7 +527,7 @@ registerBusinessView(
 
 | 变量 | 说明 | 默认值 |
 |------|------|--------|
-| `VITE_APP_TITLE` | 应用标题 | YueX-Vue-Plus |
+| `VITE_APP_TITLE` | 应用标题 | Axdxa-Vue-Plus |
 | `VITE_APP_PORT` | 开发端口 | 80 |
 | `VITE_APP_BASE_API` | API 前缀 | /dev-api |
 | `VITE_APP_ENCRYPT` | 启用传输加密 | false (dev) / true (prod) |
@@ -565,7 +565,7 @@ npm run build:prod
 # 将 dist/ 部署到 Nginx 的 /client 路径
 ```
 
-> 后端 JAR 与 Docker Compose 部署见 **YueX-api** 仓库。
+> 后端 JAR 与 Docker Compose 部署见 **ccsa-axd-api** 仓库。
 
 ---
 

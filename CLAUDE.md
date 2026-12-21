@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-> **YueX-front** — YueX-Vue-Plus 前端应用。本文档是 AI 辅助开发的约束与指南，所有代码生成与修改必须遵守。
+> **ccsa-axd-front** — Axdxa-Vue-Plus 前端应用。本文档是 AI 辅助开发的约束与指南，所有代码生成与修改必须遵守。
 
 ---
 
@@ -9,7 +9,7 @@
 - **前端**: Vue 3 + TypeScript + Element Plus + Vite + Pinia
 - **双应用**: 管理端 `plus-ui/`（完整后台）、用户端 `plus-ui-client/`（精简版：登录/注册/首页/个人中心/强制改密，无流程审批）
 - **许可证**: MIT
-- **后端**: 见姊妹仓库 **YueX-api**
+- **后端**: 见姊妹仓库 **ccsa-axd-api**
 
 ### 模块结构
 
@@ -127,5 +127,5 @@ cd plus-ui && npx vitest run
 ## 参考
 
 - **项目 README**: `README.md`（前端开发手册 + 项目现状与优化建议）
-- **后端流程梳理/修复记录**: `../YueX-api/docs/flow-module-2026-12-04.md`
+- **后端流程梳理/修复记录**: `../ccsa-axd-api/docs/flow-module-2026-12-04.md`
 - **上游项目**: [RuoYi-Vue-Plus](https://gitee.com/dromara/RuoYi-Vue-Plus)

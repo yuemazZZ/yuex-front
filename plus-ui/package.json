@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/package",
-  "name": "yuex-vue-plus",
+  "name": "axdxa-vue-plus",
   "version": "5.6.2-2.6.2",
-  "description": "YueX-Vue-Plus管理系统",
+  "description": "Axdxa-Vue-Plus管理系统",
   "author": "LionLi",
   "license": "MIT",
   "type": "module",

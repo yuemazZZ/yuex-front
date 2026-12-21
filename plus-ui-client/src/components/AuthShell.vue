@@ -35,7 +35,7 @@
         <slot />
         <slot name="footer" />
       </div>
-      <p class="auth-copyright">Copyright © 2024-2026 YueX All Rights Reserved.</p>
+      <p class="auth-copyright">Copyright © 2024-2026 Axdxa All Rights Reserved.</p>
     </main>
   </div>
 </template>

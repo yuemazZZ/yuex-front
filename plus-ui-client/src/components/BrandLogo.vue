@@ -1,9 +1,9 @@
 <!-- 品牌标识：渐变字母标 + 产品名，供顶栏与认证页共用 -->
 <template>
   <span class="brand-logo" :class="{ 'is-light': light, 'is-compact': compact }">
-    <span class="brand-mark" aria-hidden="true">Y</span>
+    <span class="brand-mark" aria-hidden="true">A</span>
     <span v-if="!compact" class="brand-text">
-      <strong>YueX</strong>
+      <strong>Axdxa</strong>
       <em>用户端</em>
     </span>
   </span>

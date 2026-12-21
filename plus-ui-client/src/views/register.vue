@@ -97,7 +97,7 @@ const registerEnabled = ref<boolean | null>(null);
 /** 卡片标题 / 说明随注册开关变化 */
 const pageTitle = computed(() => (registerEnabled.value === false ? '暂未开放注册' : '创建账号'));
 const pageSubtitle = computed(() =>
-  registerEnabled.value === false ? '管理员尚未开启账号注册功能' : '注册 YueX 用户端，开启你的服务'
+  registerEnabled.value === false ? '管理员尚未开启账号注册功能' : '注册 Axdxa 用户端，开启你的服务'
 );
 
 const registerForm = ref<RegisterForm>({
