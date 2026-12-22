@@ -8,7 +8,7 @@
         <div class="welcome-content">
           <p class="welcome-eyebrow">{{ todayText }} · 用户端</p>
           <h1>{{ greeting }}，{{ displayName }}</h1>
-          <p class="welcome-desc">欢迎回到 Axdxa。个人资料、账号安全都可以在这里找到。</p>
+          <p class="welcome-desc">欢迎回到 Axdxa。个人资料、AI 模型与账号安全都可以在这里找到。</p>
           <div class="welcome-meta">
             <span class="meta-chip">
               <el-icon><User /></el-icon>
@@ -31,6 +31,13 @@
       <!-- 快捷操作 -->
       <section class="actions" aria-label="快捷操作">
         <ActionCard title="个人中心" desc="查看与编辑个人资料" :icon="User" tone="blue" @click="goProfile()" />
+        <ActionCard
+          title="AI 模型"
+          desc="选择模型与偏好"
+          :icon="MagicStick"
+          tone="amber"
+          @click="goAiModels()"
+        />
         <ActionCard title="账号安全" desc="修改密码，保护账号" :icon="Lock" tone="green" @click="goPwd()" />
         <ActionCard title="退出登录" desc="安全退出当前账号" :icon="SwitchButton" tone="red" @click="handleLogout" />
       </section>
@@ -64,7 +71,7 @@ import UserHeader from '@/components/UserHeader.vue';
 import ActionCard from '@/components/ActionCard.vue';
 import {useUserStore} from '@/stores/modules/user';
 import {initSSE} from '@/utils/sse';
-import {Lock, Stamp, SwitchButton, User, UserFilled} from '@element-plus/icons-vue';
+import {Lock, MagicStick, Stamp, SwitchButton, User, UserFilled} from '@element-plus/icons-vue';
 
 const userStore = useUserStore();
 const router = useRouter();
@@ -97,6 +104,11 @@ const greeting = computed(() => {
 /** 跳转个人中心 */
 const goProfile = () => {
   router.push('/profile');
+};
+
+/** 跳转 AI 模型选择页 */
+const goAiModels = () => {
+  router.push('/ai-models');
 };
 
 /** 跳转个人中心并切到修改密码 */
@@ -250,7 +262,7 @@ onMounted(() => {
 /* ---------- 快捷操作 ---------- */
 .actions {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
 }
 
@@ -336,9 +348,9 @@ onMounted(() => {
   text-align: center;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1040px) {
   .actions {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -369,6 +381,12 @@ onMounted(() => {
 
   .safety-action {
     width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .actions {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 </style>

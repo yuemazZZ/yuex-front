@@ -3,7 +3,7 @@
 基于 [RuoYi-Vue-Plus](https://gitee.com/dromara/RuoYi-Vue-Plus) 改造的全栈企业级后台管理系统的**前端**应用，采用前后端分离架构。
 
 - **前端**: Vue 3 + TypeScript + Element Plus + Vite + Pinia
-- **双应用**: 管理端 `plus-ui/`（完整后台）、用户端 `plus-ui-client/`（精简版：登录/注册/首页/个人中心）
+- **双应用**: 管理端 `plus-ui/`（完整后台，含流程审批与 AI 模型管理）、用户端 `plus-ui-client/`（精简版：登录/注册/首页/AI 模型/个人中心/强制改密）
 - **许可证**: MIT
 - **后端**: 见姊妹仓库 **ccsa-axd-api**
 
@@ -47,9 +47,9 @@ ccsa-axd-front/
 │       ├── stores/     # Pinia 状态管理
 │       ├── types/      # TypeScript 类型定义
 │       ├── utils/      # 工具函数
-│       └── views/      # 页面（含 views/biz/flow 流程模块）
+│       └── views/      # 页面（含 views/biz/flow 流程模块、views/biz/ai AI 模型管理）
 │
-└── plus-ui-client/     # 🎨 用户端前端应用（登录/注册/首页/个人中心/强制改密）
+└── plus-ui-client/     # 🎨 用户端前端应用（登录/注册/首页/AI 模型/个人中心/强制改密）
     └── src/
         ├── api/        # 接口定义（走 /client/** 前缀）
         ├── components/ # 公共组件
@@ -119,7 +119,7 @@ npm run dev
 
 > **目标**: 让前端开发者快速找到已有组件、指令、工具函数和 Store，避免重复造轮子。
 
-> **双应用说明**: 本手册主要描述管理端 `plus-ui/`（完整后台）的组件/指令/工具。用户端 `plus-ui-client/` 为精简版，含登录/注册/首页/个人中心，复用同样的技术栈（Vue 3 + Vite + Element Plus + Pinia），但目录更精简（`api/`、`components/`、`router/`、`stores/`、`utils/`、`views/`），两端共享 `Admin-Token` 登录态，跨端口跳转通过 URL 参数 `x_token` 传递 token。
+> **双应用说明**: 本手册主要描述管理端 `plus-ui/`（完整后台）的组件/指令/工具。用户端 `plus-ui-client/` 为精简版，含登录/注册/首页/AI 模型/个人中心/强制改密，复用同样的技术栈（Vue 3 + Vite + Element Plus + Pinia），但目录更精简（`api/`、`components/`、`router/`、`stores/`、`utils/`、`views/`），两端共享 `Admin-Token` 登录态，跨端口跳转通过 URL 参数 `x_token` 传递 token。用户端 AI 模型页 `/ai-models` 只读取 `GET /client/ai/model/options` 做选型预览，选型与联网/思考开关暂存 localStorage（P1 未接对话接口）。
 >
 > **注册开关**: 用户端注册入口由后端系统参数 `sys.account.registerUser` 控制（前端通过 `GET /client/auth/registerEnabled` 查询）。关闭时登录页隐藏「立即注册」、注册页展示未开放提示，注册接口本身也会被后端拒绝；接口不可用（旧版后端）时前端按「开放」兜底，不影响正常注册。
 
@@ -172,7 +172,7 @@ npm run dev
 |------|------|-------------|------|
 | `BrandLogo` | `BrandLogo.vue` | `light`, `compact` | 品牌标识：渐变字母标 + Axdxa 用户端字标；深色/渐变底用 `light`，`compact` 只留字母标 |
 | `AuthShell` | `AuthShell.vue` | `title`, `subtitle`（默认插槽 = 表单，`footer` 插槽 = 底部链接） | 登录 / 注册 / 强制改密共用的认证页外壳：左侧品牌介绍区 + 右侧白卡，窄屏自动收起品牌区 |
-| `UserHeader` | `UserHeader.vue` | — | 用户端顶栏：品牌、首页 / 个人中心导航、账号下拉（个人中心 / 去管理端 / 退出） |
+| `UserHeader` | `UserHeader.vue` | — | 用户端顶栏：品牌、首页 / AI 模型 / 个人中心导航、账号下拉（个人中心 / 去管理端 / 退出） |
 | `ActionCard` | `ActionCard.vue` | `title`, `desc`, `icon`, `tone`（blue / green / amber / red） | 首页快捷入口卡片（浅染图标底 + 标题说明 + 箭头，emit `click`） |
 
 ---
@@ -588,7 +588,8 @@ npm run build:prod
 | 类型检查 | `package.json` 暂无 `typecheck` script；直接跑 `npx vue-tsc --noEmit` 仍有历史报错（流程模块 0 报错） |
 | 测试 | Vitest 已安装，但仓库内无测试文件 |
 | 流程模块 | 管理端流程定义/实例/待办/已办/发起、会签/或签、链路详情、任务拓展四类型已完成；**尚无任何 `flowView.ts` 业务接入** |
-| 用户端 | `plus-ui-client` 只有登录/注册/首页/个人中心/强制改密，无流程审批页面 |
+| AI 模型模块 | 管理端新增供应商 / 模型管理、场景配置（`views/biz/ai`）；用户端新增 `/ai-models` 模型选择预览页；P1 未接真实模型调用/对话（P2 引入 Spring AI 2） |
+| 用户端 | `plus-ui-client` 含登录/注册/首页/AI 模型/个人中心/强制改密，无流程审批页面 |
 
 ### 优化建议（按优先级）
 

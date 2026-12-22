@@ -78,3 +78,32 @@ export interface ResetPwdForm {
   newPassword: string;
   confirmPassword: string;
 }
+
+/**
+ * 用户端 AI 模型选项（与后端 AiModelOptionVO 白名单字段一一对应）
+ * 不包含供应商、上游模型名、地址与密钥等内部信息
+ */
+export interface AiModelOptionVO {
+  /** 模型编码（对外唯一选择标识，创建后不可修改） */
+  modelCode: string;
+  /** 模型展示名称 */
+  modelName: string;
+  /** 模型说明（客户端选择器可见，纯文本） */
+  description?: string | null;
+  /** 是否支持流式输出 */
+  supportsStream: boolean;
+  /** 是否支持工具调用 */
+  supportsTool: boolean;
+  /** 是否支持图片输入（视觉理解） */
+  supportsVision: boolean;
+  /** 是否支持深度思考 / 推理模式 */
+  supportsReasoning: boolean;
+  /** 是否支持联网搜索 */
+  supportsWebSearch: boolean;
+  /** 上下文窗口上限（token） */
+  contextWindow: number;
+  /** 最大输出 token 数 */
+  maxOutputTokens: number;
+  /** 是否为当前场景（client_chat）的默认模型 */
+  isDefault: boolean;
+}

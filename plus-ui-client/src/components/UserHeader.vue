@@ -6,8 +6,30 @@
       </router-link>
 
       <nav class="header-nav" aria-label="主导航">
-        <router-link to="/index" class="nav-link" :class="{ active: isActive('/index') }">首页</router-link>
-        <router-link to="/profile" class="nav-link" :class="{ active: isActive('/profile') }">个人中心</router-link>
+        <router-link
+          to="/index"
+          class="nav-link"
+          :class="{ active: isActive('/index') }"
+          :aria-current="isActive('/index') ? 'page' : undefined"
+        >
+          首页
+        </router-link>
+        <router-link
+          to="/ai-models"
+          class="nav-link"
+          :class="{ active: isActive('/ai-models') }"
+          :aria-current="isActive('/ai-models') ? 'page' : undefined"
+        >
+          AI 模型
+        </router-link>
+        <router-link
+          to="/profile"
+          class="nav-link"
+          :class="{ active: isActive('/profile') }"
+          :aria-current="isActive('/profile') ? 'page' : undefined"
+        >
+          个人中心
+        </router-link>
       </nav>
 
       <div class="header-right">
@@ -129,7 +151,7 @@ const handleCommand = (command: string) => {
 .header-inner {
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: 20px;
   max-width: var(--page-max);
   height: var(--header-h);
   margin: 0 auto;
@@ -153,11 +175,12 @@ const handleCommand = (command: string) => {
 }
 
 .nav-link {
-  padding: 7px 14px;
+  padding: 7px 12px;
   border-radius: var(--radius-pill);
   color: var(--muted);
   font-size: 13px;
   font-weight: 500;
+  white-space: nowrap;
   transition:
     color var(--dur) var(--ease),
     background-color var(--dur) var(--ease);
@@ -240,6 +263,22 @@ const handleCommand = (command: string) => {
 @media (max-width: 480px) {
   .brand-link :deep(.brand-text) {
     display: none;
+  }
+}
+
+/* 超窄屏进一步收紧导航间距，保证三个导航项 + 头像不换行、不溢出 */
+@media (max-width: 380px) {
+  .header-inner {
+    gap: 8px;
+  }
+
+  .header-nav {
+    gap: 0;
+  }
+
+  .nav-link {
+    padding: 6px 6px;
+    font-size: 11.5px;
   }
 }
 </style>

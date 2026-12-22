@@ -2,7 +2,7 @@ import {createRouter, createWebHistory} from 'vue-router';
 
 /**
  * 用户端路由配置
- * 只包含登录、注册、首页、个人中心、强制修改初始密码等基础页面
+ * 只包含登录、注册、首页、AI 模型、个人中心、强制修改初始密码等基础页面
  */
 const routes = [
   {
@@ -28,6 +28,12 @@ const routes = [
     name: 'Profile',
     component: () => import('@/views/profile/index.vue'),
     meta: {title: '个人中心'}
+  },
+  {
+    path: '/ai-models',
+    name: 'AiModels',
+    component: () => import('@/views/ai-models/index.vue'),
+    meta: {title: 'AI 模型'}
   },
   {
     path: '/force-change-password',

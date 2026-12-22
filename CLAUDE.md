@@ -7,7 +7,7 @@
 ## 项目概述
 
 - **前端**: Vue 3 + TypeScript + Element Plus + Vite + Pinia
-- **双应用**: 管理端 `plus-ui/`（完整后台）、用户端 `plus-ui-client/`（精简版：登录/注册/首页/个人中心/强制改密，无流程审批）
+- **双应用**: 管理端 `plus-ui/`（完整后台）、用户端 `plus-ui-client/`（精简版：登录/注册/首页/AI 模型/个人中心/强制改密，无流程审批）
 - **许可证**: MIT
 - **后端**: 见姊妹仓库 **ccsa-axd-api**
 
